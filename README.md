@@ -133,7 +133,9 @@ La cobertura unitaria de Domain y Application pasó de 196/448 líneas (43,75 %)
 
 Pasaron 264 pruebas de .NET y 97 de Angular. Angular también compiló. La consulta de auditoría se probó con registros de ABP en SQLite, incluida la proyección acotada, los filtros y las páginas. El endpoint devolvió 200 con permiso, 403 sin permiso y 401 sin sesión.
 
-La cobertura unitaria de Domain y Application fue de 280/666 líneas (42,04 %), medida con las suites unitarias y `CodeCoverage.runsettings`. La migración `20261121181518_AddExternalApiCalls` se probó en SQL Server de desarrollo dentro de una transacción revertida. Queda pendiente aplicar las migraciones en esa base y ejecutar el recorrido completo con cuentas de prueba.
+La cobertura unitaria de Domain y Application fue de 280/666 líneas (42,04 %), medida con las suites unitarias y `CodeCoverage.runsettings`. DbMigrator aplicó las migraciones pendientes en SQL Server de desarrollo. Verificamos la entrada `20261121181518_AddExternalApiCalls` y el índice de métricas en esa base.
+
+Con Angular conectado a la base de desarrollo, comprobamos que una cuenta administradora puede ver registros de auditoría, paginar y filtrar por fecha, operación y resultado. La pantalla indicó la carga, mostró la lista vacía cuando correspondía y se recuperó al reintentar tras un error de red simulado. Una cuenta común pudo abrir Mi despensa y recibió 403 de la API de auditoría. El menú de auditoría se ocultó y la navegación directa se bloqueó. La API devolvió 401 sin sesión.
 
 ## Documentación y continuidad
 
