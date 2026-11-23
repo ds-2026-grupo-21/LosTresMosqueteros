@@ -2,6 +2,13 @@ import { authGuard, permissionGuard } from '@abp/ng.core';
 import { Routes } from '@angular/router';
 export const APP_ROUTES: Routes = [
   {
+    path: 'internal-products',
+    canActivate: [authGuard, permissionGuard],
+    data: { requiredPolicy: 'LosTresMosqueteros.Administration.Products' },
+    loadComponent: () =>
+      import('./internal-products/internal-products.component').then(c => c.InternalProductsComponent),
+  },
+  {
     path: 'integration-metrics',
     canActivate: [authGuard, permissionGuard],
     data: { requiredPolicy: 'LosTresMosqueteros.Administration.IntegrationMetrics' },

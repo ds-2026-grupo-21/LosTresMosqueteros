@@ -10,6 +10,15 @@ function configureRoutes() {
   const routes = inject(RoutesService);
   routes.add([
       {
+        path: '/internal-products',
+        name: '::Menu:InternalProducts',
+        parentName: eThemeSharedRouteNames.Administration,
+        iconClass: 'fas fa-boxes-stacked',
+        order: 9,
+        layout: eLayoutType.application,
+        requiredPolicy: 'LosTresMosqueteros.Administration.Products',
+      },
+      {
         path: '/integration-metrics',
         name: '::Menu:IntegrationMetrics',
         parentName: eThemeSharedRouteNames.Administration,
