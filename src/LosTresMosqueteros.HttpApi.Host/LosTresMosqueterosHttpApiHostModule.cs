@@ -206,6 +206,17 @@ public class LosTresMosqueterosHttpApiHostModule : AbpModule
                 }
                 return redirectToLogin(redirectContext);
             };
+
+            var redirectToAccessDenied = options.Events.OnRedirectToAccessDenied;
+            options.Events.OnRedirectToAccessDenied = redirectContext =>
+            {
+                if (redirectContext.Request.Path.StartsWithSegments("/api"))
+                {
+                    redirectContext.Response.StatusCode = StatusCodes.Status403Forbidden;
+                    return Task.CompletedTask;
+                }
+                return redirectToAccessDenied(redirectContext);
+            };
         });
     }
 

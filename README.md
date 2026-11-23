@@ -21,6 +21,8 @@ Aplicación con backend ABP en capas (.NET 10), SQL Server y frontend Angular 22
 | Guardado de productos | Guardado por código y agregado a la despensa desde el detalle, sin duplicar el producto interno. |
 | Advertencias alimentarias | Comparación informativa con las preferencias del usuario al consultar, guardar o agregar un producto. |
 | Vencimientos | Estado y aviso en Mi despensa. El worker registra los avisos con un umbral de tres días inclusive y fecha de referencia UTC. |
+| Administración | Productos internos paginados en `/internal-products` y auditoría de ABP con filtros y paginación en `/audit`. |
+| Métricas de integración | Resumen de llamadas a Open Food Facts en `/integration-metrics`. |
 
 Las operaciones propias requieren autenticación. Despensa y preferencias obtienen el propietario de la sesión; un ítem ajeno responde 404. Los textos de las pantallas están disponibles en español e inglés.
 
@@ -127,11 +129,19 @@ Pasaron 230 pruebas de .NET y 78 de Angular. Con DbMigrator y SQL Server conserv
 
 La cobertura unitaria de Domain y Application pasó de 196/448 líneas (43,75 %) a 281/591 (47,55 %). La tabla de comprobaciones y el alcance de la medición están en la [Wiki del TP13](https://github.com/ds-2026-grupo-21/LosTresMosqueteros/wiki/TP13-Notas-privadas-y-avisos-de-vencimiento.#comprobaciones-del-tp13).
 
+### Verificación del TP14
+
+Pasaron 264 pruebas de .NET y 97 de Angular. Angular también compiló. La consulta de auditoría se probó con registros de ABP en SQLite, incluida la proyección acotada, los filtros y las páginas. El endpoint devolvió 200 con permiso, 403 sin permiso y 401 sin sesión.
+
+La cobertura unitaria de Domain y Application fue de 280/666 líneas (42,04 %), medida con las suites unitarias y `CodeCoverage.runsettings`. La migración `20261121181518_AddExternalApiCalls` se probó en SQL Server de desarrollo dentro de una transacción revertida. Queda pendiente aplicar las migraciones en esa base y ejecutar el recorrido completo con cuentas de prueba.
+
 ## Documentación y continuidad
 
 - [Catálogo externo: contratos, paginación y comprobaciones](docs/TP11-Catalogo.md).
 - [Integración: guardado, preferencias, migraciones y resultados](docs/TP11-Integracion.md).
 - [Catálogo y advertencias alimentarias](docs/Catalogo-y-advertencias.md).
+- [Administración y consulta de auditoría](docs/Administracion.md).
+- [Métricas de integración](docs/Metricas-de-integracion.md).
 - [Wiki del proyecto](https://github.com/ds-2026-grupo-21/LosTresMosqueteros/wiki).
 - [Notas privadas y avisos de vencimiento (issue #34)](https://github.com/ds-2026-grupo-21/LosTresMosqueteros/issues/34).
 

@@ -28,6 +28,15 @@ function configureRoutes() {
         requiredPolicy: 'LosTresMosqueteros.Administration.IntegrationMetrics',
       },
       {
+        path: '/audit',
+        name: '::Menu:Audit',
+        parentName: eThemeSharedRouteNames.Administration,
+        iconClass: 'fas fa-clipboard-list',
+        order: 11,
+        layout: eLayoutType.application,
+        requiredPolicy: 'LosTresMosqueteros.Administration.Audit',
+      },
+      {
         path: '/catalog',
         name: '::Catalog:Title',
         iconClass: 'fas fa-search',

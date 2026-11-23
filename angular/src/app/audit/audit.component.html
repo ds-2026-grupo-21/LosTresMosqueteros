@@ -1,0 +1,97 @@
+<section class="card" aria-labelledby="audit-title">
+  <div class="card-body">
+    <h1 class="h4 mb-3" id="audit-title">{{ '::Menu:Audit' | abpLocalization }}</h1>
+
+    <form class="row g-3 align-items-end mb-3" (ngSubmit)="applyFilters()">
+      <div class="col-sm-6 col-lg">
+        <label class="form-label" for="audit-from">{{ '::Audit:From' | abpLocalization }}</label>
+        <input class="form-control" type="date" id="audit-from" name="fromDate" [(ngModel)]="fromDate"
+          [attr.aria-invalid]="invalidDates()">
+      </div>
+      <div class="col-sm-6 col-lg">
+        <label class="form-label" for="audit-to">{{ '::Audit:To' | abpLocalization }}</label>
+        <input class="form-control" type="date" id="audit-to" name="toDate" [(ngModel)]="toDate"
+          [attr.aria-invalid]="invalidDates()" [attr.aria-describedby]="invalidDates() ? 'audit-date-error' : null">
+      </div>
+      <div class="col-sm-6 col-lg">
+        <label class="form-label" for="audit-operation">{{ '::Audit:Operation' | abpLocalization }}</label>
+        <input class="form-control" type="search" id="audit-operation" name="operation" maxlength="200" [(ngModel)]="operation">
+      </div>
+      <div class="col-sm-6 col-lg">
+        <label class="form-label" for="audit-result">{{ '::Audit:Result' | abpLocalization }}</label>
+        <select class="form-select" id="audit-result" name="result" [(ngModel)]="result">
+          <option [ngValue]="undefined">{{ '::Audit:AllResults' | abpLocalization }}</option>
+          @for (option of results; track option) {
+            <option [ngValue]="option">{{ resultKey(option) | abpLocalization }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-auto">
+        <button class="btn btn-primary" type="submit" [disabled]="state() === 'loading' || invalidDates()">
+          {{ '::Audit:Filter' | abpLocalization }}
+        </button>
+      </div>
+
+      @if (invalidDates()) {
+        <p class="col-12 text-danger mb-0" role="alert" id="audit-date-error">
+          {{ '::Audit:InvalidDates' | abpLocalization }}
+        </p>
+      }
+    </form>
+
+    @switch (state()) {
+      @case ('loading') {
+        <p class="text-muted mb-0" role="status">{{ '::Audit:Loading' | abpLocalization }}</p>
+      }
+      @case ('error') {
+        <div class="alert alert-danger mb-0" role="alert">
+          <p>{{ '::Audit:Error' | abpLocalization }}</p>
+          <button class="btn btn-outline-danger btn-sm" type="button" (click)="retry()">
+            {{ '::Audit:Retry' | abpLocalization }}
+          </button>
+        </div>
+      }
+      @case ('forbidden') {
+        <p class="alert alert-danger mb-0" role="alert">{{ '::Audit:Forbidden' | abpLocalization }}</p>
+      }
+      @case ('success') {
+        @if (!entries().length) {
+          <p class="text-muted mb-0" role="status">{{ '::Audit:Empty' | abpLocalization }}</p>
+        } @else {
+          <div class="table-responsive">
+            <table class="table table-striped align-middle">
+              <thead>
+                <tr>
+                  <th scope="col">{{ '::Audit:Date' | abpLocalization }}</th>
+                  <th scope="col">{{ '::Audit:Operation' | abpLocalization }}</th>
+                  <th scope="col">{{ '::Audit:Result' | abpLocalization }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (entry of entries(); track $index) {
+                  <tr>
+                    <td><time [attr.datetime]="entry.executionTime">{{ entry.executionTime | date:'medium' }}</time></td>
+                    <td class="text-break">{{ entry.operation || ('::Catalog:Unavailable' | abpLocalization) }}</td>
+                    <td>{{ resultKey(entry.result) | abpLocalization }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <nav class="d-flex flex-wrap align-items-center gap-2" [attr.aria-label]="'::Audit:Pagination' | abpLocalization">
+            <button class="btn btn-outline-secondary btn-sm" type="button"
+              [disabled]="list.page === 0" (click)="changePage(list.page - 1)">
+              {{ '::Audit:Previous' | abpLocalization }}
+            </button>
+            <span role="status">{{ '::Audit:Page' | abpLocalization : (list.page + 1).toString() : pageCount().toString() }}</span>
+            <button class="btn btn-outline-secondary btn-sm" type="button"
+              [disabled]="list.page + 1 >= pageCount()" (click)="changePage(list.page + 1)">
+              {{ '::Audit:Next' | abpLocalization }}
+            </button>
+          </nav>
+        }
+      }
+    }
+  </div>
+</section>
