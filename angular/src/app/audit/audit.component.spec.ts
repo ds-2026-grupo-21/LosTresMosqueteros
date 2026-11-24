@@ -30,7 +30,7 @@ class TestLocalizationPipe implements PipeTransform {
 }
 
 const entry: AuditEntryDto = {
-  executionTime: '2026-11-22T10:00:00',
+  executionTime: '2026-11-22T01:00:00Z',
   operation: 'PantryAppService.CreateAsync',
   result: AuditResult.Success,
 };
@@ -74,6 +74,7 @@ describe('AuditComponent', () => {
     showResult();
 
     expect(view().querySelector('time')?.dateTime).toBe(entry.executionTime);
+    expect(view().querySelector('time')?.textContent).toMatch(/Nov 22, 2026, 1:00:00\sAM/);
     const cells = Array.from(view().querySelectorAll('tbody td'));
     expect(cells).toHaveLength(3);
     expect(cells[1].textContent).toContain(entry.operation);
@@ -95,6 +96,20 @@ describe('AuditComponent', () => {
     view().querySelector<HTMLButtonElement>('button[type="button"]')!.click();
     showResult();
     expect(getList).toHaveBeenCalledTimes(2);
+    expect(view().textContent).toContain(entry.operation);
+  });
+
+  it('explica el período inválido que devuelve la API y permite aplicar otro', () => {
+    response.error({ status: 400 });
+    fixture.detectChanges();
+
+    expect(view().textContent).toContain('::Audit:InvalidDates');
+    expect(view().querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(false);
+
+    response = new Subject();
+    view().querySelector('form')!.dispatchEvent(new Event('submit'));
+    showResult();
+    expect(view().textContent).not.toContain('::Audit:InvalidDates');
     expect(view().textContent).toContain(entry.operation);
   });
 

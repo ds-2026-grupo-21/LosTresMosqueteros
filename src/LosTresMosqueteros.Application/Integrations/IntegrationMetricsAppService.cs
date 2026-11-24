@@ -69,7 +69,7 @@ public class IntegrationMetricsAppService : LosTresMosqueterosAppService, IInteg
         var failures = aggregate.RateLimited + aggregate.Unavailable + aggregate.Errors;
         var failureRate = aggregate.TotalCalls == 0
             ? 0
-            : Math.Round(failures * 100.0 / aggregate.TotalCalls, 1);
+            : failures * 100.0 / aggregate.TotalCalls;
 
         return new OperationMetricsDto
         {
@@ -80,7 +80,7 @@ public class IntegrationMetricsAppService : LosTresMosqueterosAppService, IInteg
             RateLimited = aggregate.RateLimited,
             Unavailable = aggregate.Unavailable,
             Errors = aggregate.Errors,
-            FailureRatePercent = failureRate,
+            FailureRatePercent = Math.Round(failureRate, 2),
             HighFailureRate = aggregate.TotalCalls > 0 && failureRate >= IntegrationMetricsConsts.HighFailureRatePercent,
             AverageDurationMs = Math.Round(aggregate.AverageDurationMs, 1),
             MaxDurationMs = aggregate.MaxDurationMs,

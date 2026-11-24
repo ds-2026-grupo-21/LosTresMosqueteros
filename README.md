@@ -131,11 +131,11 @@ La cobertura unitaria de Domain y Application pasó de 196/448 líneas (43,75 %)
 
 ### Verificación del TP14
 
-Pasaron 264 pruebas de .NET y 97 de Angular. Angular también compiló. La consulta de auditoría se probó con registros de ABP en SQLite, incluida la proyección acotada, los filtros y las páginas. El endpoint devolvió 200 con permiso, 403 sin permiso y 401 sin sesión.
+Pasaron 266 pruebas de .NET y 98 de Angular. Compiló el frontend de producción. Con SQL Server y la API verificamos la migración, el acceso con y sin permiso, la paginación y que las notas privadas queden fuera de la auditoría.
 
-La cobertura unitaria de Domain y Application fue de 280/666 líneas (42,04 %), medida con las suites unitarias y `CodeCoverage.runsettings`. DbMigrator aplicó las migraciones pendientes en SQL Server de desarrollo. Verificamos la entrada `20261121181518_AddExternalApiCalls` y el índice de métricas en esa base.
+La auditoría usa UTC y consulta siete días por defecto, con un máximo de 90. Probamos el filtro cerca de medianoche y el rechazo de rangos mayores. En métricas verificamos que un 19,95 % de fallas no active el aviso del 20 %.
 
-Con Angular conectado a la base de desarrollo, comprobamos que una cuenta administradora puede ver registros de auditoría, paginar y filtrar por fecha, operación y resultado. La pantalla indicó la carga, mostró la lista vacía cuando correspondía y se recuperó al reintentar tras un error de red simulado. Una cuenta común pudo abrir Mi despensa y recibió 403 de la API de auditoría. El menú de auditoría se ocultó y la navegación directa se bloqueó. La API devolvió 401 sin sesión.
+La cobertura unitaria de Domain y Application fue de 280/673 líneas (41,60 %).
 
 ## Documentación y continuidad
 

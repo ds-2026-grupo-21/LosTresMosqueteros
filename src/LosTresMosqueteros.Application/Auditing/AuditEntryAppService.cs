@@ -5,6 +5,7 @@ using LosTresMosqueteros.Permissions;
 using Microsoft.AspNetCore.Authorization;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.AuditLogging;
+using Volo.Abp.Validation;
 
 namespace LosTresMosqueteros.Auditing;
 
@@ -12,10 +13,31 @@ namespace LosTresMosqueteros.Auditing;
 public class AuditEntryAppService(IAuditLogRepository auditLogs)
     : LosTresMosqueterosAppService, IAuditEntryAppService
 {
+    private const int DefaultDays = 7;
+    private const int MaxDays = 90;
+
     public async Task<PagedResultDto<AuditEntryDto>> GetListAsync(GetAuditEntriesInput input)
     {
+        var today = DateOnly.FromDateTime(Clock.Now.ToUniversalTime());
+        var toDate = input.ToDate ?? today;
+        var fromDate = input.FromDate ?? toDate.AddDays(-Math.Min(DefaultDays - 1, toDate.DayNumber));
+        if (toDate.DayNumber - fromDate.DayNumber is < 0 or >= MaxDays)
+        {
+            throw new AbpValidationException(L["Audit:InvalidDates"]);
+        }
+
+        var rangeStart = fromDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        var rangeEnd = toDate.ToDateTime(TimeOnly.MaxValue, DateTimeKind.Utc);
+        var storedInUtc = Clock.Kind == DateTimeKind.Utc;
+        if (!storedInUtc)
+        {
+            rangeStart = rangeStart.ToLocalTime();
+            rangeEnd = rangeEnd.ToLocalTime();
+        }
+
         var query = from log in await auditLogs.GetQueryableAsync()
                     from action in log.Actions
+                    where action.ExecutionTime >= rangeStart && action.ExecutionTime <= rangeEnd
                     select new
                     {
                         action.Id,
@@ -29,17 +51,6 @@ public class AuditEntryAppService(IAuditLogRepository auditLogs)
                                 : AuditResult.Unknown
                     };
 
-        if (input.FromDate is { } fromDate)
-        {
-            var from = fromDate.ToDateTime(TimeOnly.MinValue);
-            query = query.Where(x => x.ExecutionTime >= from);
-        }
-
-        if (input.ToDate is { } toDate)
-        {
-            var to = toDate.ToDateTime(TimeOnly.MaxValue);
-            query = query.Where(x => x.ExecutionTime <= to);
-        }
 
         if (input.Operation?.Trim() is { Length: > 0 } operation)
         {
@@ -62,7 +73,8 @@ public class AuditEntryAppService(IAuditLogRepository auditLogs)
 
         return new PagedResultDto<AuditEntryDto>(total, page.Select(x => new AuditEntryDto
         {
-            ExecutionTime = x.ExecutionTime,
+            ExecutionTime = DateTime.SpecifyKind(x.ExecutionTime,
+                storedInUtc ? DateTimeKind.Utc : DateTimeKind.Local).ToUniversalTime(),
             Operation = string.IsNullOrEmpty(x.ServiceName)
                 ? x.MethodName ?? string.Empty
                 : x.ServiceName[(x.ServiceName.LastIndexOf('.') + 1)..] +

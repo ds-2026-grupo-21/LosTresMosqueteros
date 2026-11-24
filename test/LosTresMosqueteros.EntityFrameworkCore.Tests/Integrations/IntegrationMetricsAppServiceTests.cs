@@ -133,6 +133,21 @@ public class IntegrationMetricsAppServiceTests
             () => recorder.RecordAsync(ExternalApiOperation.BarcodeLookup, ExternalApiOutcome.Found, 10));
     }
 
+    [Fact]
+    public async Task No_activa_la_alerta_si_el_porcentaje_real_es_inferior_al_umbral()
+    {
+        var calls = Enumerable.Range(0, 406).Select(index => new ExternalApiCall(
+            Guid.NewGuid(), ExternalApiOperation.BarcodeLookup,
+            index < 81 ? ExternalApiOutcome.Unavailable : ExternalApiOutcome.Found,
+            100, _nowUtc.AddMinutes(-1)));
+        await WithUnitOfWorkAsync(() => _calls.InsertManyAsync(calls));
+
+        var result = await _service.GetAsync(new GetIntegrationMetricsInput());
+        var barcode = result.Operations.Single(x => x.Operation == ExternalApiOperation.BarcodeLookup);
+        barcode.FailureRatePercent.ShouldBe(19.95);
+        barcode.HighFailureRate.ShouldBeFalse();
+    }
+
     private Task InsertAsync(ExternalApiOperation operation, ExternalApiOutcome outcome, int durationMs, DateTime occurredAt) =>
         WithUnitOfWorkAsync(() => _calls.InsertAsync(
             new ExternalApiCall(Guid.NewGuid(), operation, outcome, durationMs, occurredAt)));

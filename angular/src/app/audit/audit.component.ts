@@ -7,7 +7,7 @@ import { AuditEntryService } from '@proxy/auditing/audit-entry.service';
 import { AuditEntryDto, AuditResult, GetAuditEntriesInput } from '@proxy/auditing/models';
 import { EMPTY, catchError } from 'rxjs';
 
-type ViewState = 'loading' | 'error' | 'forbidden' | 'success';
+type ViewState = 'loading' | 'error' | 'forbidden' | 'invalid-dates' | 'success';
 
 @Component({
   selector: 'app-audit',
@@ -42,7 +42,11 @@ export class AuditComponent {
       this.state.set('loading');
       return this.service.getList({ ...this.filters, skipCount, maxResultCount }, { skipHandleError: true }).pipe(
         catchError(error => {
-          this.state.set(error?.status === 403 ? 'forbidden' : 'error');
+          if (error?.status === 400) {
+            this.state.set('invalid-dates');
+          } else {
+            this.state.set(error?.status === 403 ? 'forbidden' : 'error');
+          }
           return EMPTY;
         }),
       );

@@ -6,6 +6,7 @@ using LosTresMosqueteros.EntityFrameworkCore;
 using Shouldly;
 using Volo.Abp.AuditLogging;
 using Volo.Abp.Auditing;
+using Volo.Abp.Timing;
 using Volo.Abp.Validation;
 using Xunit;
 
@@ -15,7 +16,8 @@ public class AuditEntryAppServiceTests
     : LosTresMosqueterosApplicationTestBase<LosTresMosqueterosEntityFrameworkCoreTestModule>
 {
     private readonly IAuditEntryAppService _service;
-    private static readonly DateTime ReferenceDay = new(2026, 11, 22);
+    private static readonly DateTime ReferenceDay = new(2026, 11, 22, 0, 0, 0, DateTimeKind.Utc);
+    private static readonly DateOnly ReferenceDate = DateOnly.FromDateTime(ReferenceDay);
 
     public AuditEntryAppServiceTests()
     {
@@ -28,9 +30,9 @@ public class AuditEntryAppServiceTests
         await SaveLogAsync(ReferenceDay.AddHours(10), 200, false, "CreateAsync", "UpdateAsync");
         await SaveLogAsync(ReferenceDay.AddHours(9), 500, false, "DeleteAsync");
 
-        var first = await _service.GetListAsync(new GetAuditEntriesInput { MaxResultCount = 1 });
-        var second = await _service.GetListAsync(new GetAuditEntriesInput { MaxResultCount = 1, SkipCount = 1 });
-        var third = await _service.GetListAsync(new GetAuditEntriesInput { MaxResultCount = 1, SkipCount = 2 });
+        var first = await _service.GetListAsync(new GetAuditEntriesInput { ToDate = ReferenceDate, MaxResultCount = 1 });
+        var second = await _service.GetListAsync(new GetAuditEntriesInput { ToDate = ReferenceDate, MaxResultCount = 1, SkipCount = 1 });
+        var third = await _service.GetListAsync(new GetAuditEntriesInput { ToDate = ReferenceDate, MaxResultCount = 1, SkipCount = 2 });
 
         first.TotalCount.ShouldBe(3);
         second.TotalCount.ShouldBe(3);
@@ -39,6 +41,7 @@ public class AuditEntryAppServiceTests
         new[] { firstEntry.Operation, secondEntry.Operation }.Order().ShouldBe(
             new[] { "PantryAppService.CreateAsync", "PantryAppService.UpdateAsync" });
         firstEntry.ExecutionTime.ShouldBe(ReferenceDay.AddHours(10));
+        firstEntry.ExecutionTime.Kind.ShouldBe(DateTimeKind.Utc);
         firstEntry.Result.ShouldBe(AuditResult.Success);
         third.Items.ShouldHaveSingleItem().Result.ShouldBe(AuditResult.Failure);
 
@@ -73,10 +76,10 @@ public class AuditEntryAppServiceTests
     {
         await SaveLogAsync(ReferenceDay, null, false, "CreateAsync");
 
-        var unknown = await _service.GetListAsync(new GetAuditEntriesInput { Result = AuditResult.Unknown });
+        var unknown = await _service.GetListAsync(new GetAuditEntriesInput { ToDate = ReferenceDate, Result = AuditResult.Unknown });
         unknown.Items.ShouldHaveSingleItem().Result.ShouldBe(AuditResult.Unknown);
 
-        var noMatches = await _service.GetListAsync(new GetAuditEntriesInput { Result = AuditResult.Success });
+        var noMatches = await _service.GetListAsync(new GetAuditEntriesInput { ToDate = ReferenceDate, Result = AuditResult.Success });
         noMatches.TotalCount.ShouldBe(0);
         noMatches.Items.ShouldBeEmpty();
     }
@@ -95,11 +98,30 @@ public class AuditEntryAppServiceTests
             _service.GetListAsync(new GetAuditEntriesInput { SkipCount = -1, MaxResultCount = int.MaxValue }));
     }
 
+    [Fact]
+    public async Task Usa_siete_dias_por_defecto_y_acepta_hasta_noventa()
+    {
+        var today = DateOnly.FromDateTime(GetRequiredService<IClock>().Now.ToUniversalTime());
+        await SaveLogAsync(today.AddDays(-6).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc), 200, false, "CreateAsync");
+        await SaveLogAsync(today.AddDays(-7).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc), 200, false, "DeleteAsync");
+
+        var recent = await _service.GetListAsync(new GetAuditEntriesInput());
+        recent.Items.ShouldHaveSingleItem().Operation.ShouldBe("PantryAppService.CreateAsync");
+
+        var wider = await _service.GetListAsync(new GetAuditEntriesInput { FromDate = today.AddDays(-89), ToDate = today });
+        wider.TotalCount.ShouldBe(2);
+        await Should.ThrowAsync<AbpValidationException>(() =>
+            _service.GetListAsync(new GetAuditEntriesInput { FromDate = today.AddDays(-90), ToDate = today }));
+        await Should.ThrowAsync<AbpValidationException>(() =>
+            _service.GetListAsync(new GetAuditEntriesInput { FromDate = today.AddDays(-90) }));
+    }
+
     private async Task SaveLogAsync(DateTime time, int? status, bool hasException, params string[] methods)
     {
+        var storedTime = GetRequiredService<IClock>().Kind == DateTimeKind.Utc ? time : time.ToLocalTime();
         var auditInfo = new AuditLogInfo
         {
-            ExecutionTime = time,
+            ExecutionTime = storedTime,
             HttpStatusCode = status,
             Url = "/api/example?token=secret-marker"
         };
@@ -108,7 +130,7 @@ public class AuditEntryAppServiceTests
         {
             auditInfo.Actions.Add(new AuditLogActionInfo
             {
-                ExecutionTime = time,
+                ExecutionTime = storedTime,
                 ServiceName = "LosTresMosqueteros.Pantry.PantryAppService",
                 MethodName = method,
                 Parameters = """{"privateNote":"secret-marker"}"""

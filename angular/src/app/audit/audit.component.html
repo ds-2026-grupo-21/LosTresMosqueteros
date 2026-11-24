@@ -1,6 +1,7 @@
 <section class="card" aria-labelledby="audit-title">
   <div class="card-body">
     <h1 class="h4 mb-3" id="audit-title">{{ '::Menu:Audit' | abpLocalization }}</h1>
+    <p class="text-muted">{{ '::Audit:DateRange' | abpLocalization }}</p>
 
     <form class="row g-3 align-items-end mb-3" (ngSubmit)="applyFilters()">
       <div class="col-sm-6 col-lg">
@@ -32,7 +33,7 @@
         </button>
       </div>
 
-      @if (invalidDates()) {
+      @if (invalidDates() || state() === 'invalid-dates') {
         <p class="col-12 text-danger mb-0" role="alert" id="audit-date-error">
           {{ '::Audit:InvalidDates' | abpLocalization }}
         </p>
@@ -70,7 +71,7 @@
               <tbody>
                 @for (entry of entries(); track $index) {
                   <tr>
-                    <td><time [attr.datetime]="entry.executionTime">{{ entry.executionTime | date:'medium' }}</time></td>
+                    <td><time [attr.datetime]="entry.executionTime">{{ entry.executionTime | date:'medium':'UTC' }}</time></td>
                     <td class="text-break">{{ entry.operation || ('::Catalog:Unavailable' | abpLocalization) }}</td>
                     <td>{{ resultKey(entry.result) | abpLocalization }}</td>
                   </tr>
