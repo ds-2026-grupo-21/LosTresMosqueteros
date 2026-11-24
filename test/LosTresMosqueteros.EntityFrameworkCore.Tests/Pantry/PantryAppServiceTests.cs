@@ -61,16 +61,61 @@ public class PantryAppServiceTests : LosTresMosqueterosApplicationTestBase<LosTr
         var productId = Guid.NewGuid();
         await WithUnitOfWorkAsync(() => _products.InsertAsync(new Producto(productId, "87654321", "Leche")));
         Guid id;
-        using (AsUser(Guid.NewGuid()))
-            id = (await _service.CreateAsync(new CreatePantryItemDto { ProductId = productId })).Id;
+        var owner = Guid.NewGuid();
+        using (AsUser(owner))
+            id = (await _service.CreateAsync(new CreatePantryItemDto
+            {
+                ProductId = productId, Quantity = 2, Unit = "kg", PrivateNote = "Para el viernes"
+            })).Id;
         using (AsUser(Guid.NewGuid()))
         {
             (await _service.GetListAsync(new PagedResultRequestDto())).TotalCount.ShouldBe(0);
             await Should.ThrowAsync<EntityNotFoundException>(() => _service.GetAsync(id));
-            await Should.ThrowAsync<EntityNotFoundException>(() => _service.UpdateAsync(id, new UpdatePantryItemDto()));
+            await Should.ThrowAsync<EntityNotFoundException>(() =>
+                _service.UpdateAsync(id, new UpdatePantryItemDto { Quantity = 4, PrivateNote = null }));
             await Should.ThrowAsync<EntityNotFoundException>(() => _service.MarkConsumedAsync(id));
             await Should.ThrowAsync<EntityNotFoundException>(() => _service.DeleteAsync(id));
         }
+        using (AsUser(owner))
+        {
+            var saved = await _service.GetAsync(id);
+            saved.Quantity.ShouldBe(2);
+            saved.Unit.ShouldBe("kg");
+            saved.PrivateNote.ShouldBe("Para el viernes");
+            saved.Status.ShouldBe(PantryItemStatus.Active);
+        }
+    }
+
+    [Fact]
+    public async Task Deleting_an_item_keeps_another_owners_item_and_warning_for_the_same_product()
+    {
+        var productId = Guid.NewGuid();
+        await WithUnitOfWorkAsync(() => _products.InsertAsync(new Producto(productId, "55443322", "Arroz")));
+        var owner = Guid.NewGuid();
+        var otherOwner = Guid.NewGuid();
+        var date = new DateOnly(2026, 11, 25);
+        Guid first, second;
+        using (AsUser(owner))
+            first = (await _service.CreateAsync(new CreatePantryItemDto { ProductId = productId, ExpirationDate = date })).Id;
+        using (AsUser(otherOwner))
+            second = (await _service.CreateAsync(new CreatePantryItemDto { ProductId = productId, ExpirationDate = date })).Id;
+
+        var retained = new ExpirationWarning(Guid.NewGuid(), second, date, 1);
+        await WithUnitOfWorkAsync(async () =>
+        {
+            await _warnings.InsertAsync(new ExpirationWarning(Guid.NewGuid(), first, date, 1));
+            await _warnings.InsertAsync(retained);
+        });
+        using (AsUser(owner))
+        {
+            await _service.DeleteAsync(first);
+            await Should.ThrowAsync<EntityNotFoundException>(() => _service.GetAsync(first));
+        }
+        using (AsUser(otherOwner))
+            (await _service.GetAsync(second)).ProductId.ShouldBe(productId);
+        (await WithUnitOfWorkAsync(() => _warnings.GetListAsync(x => x.PantryItemId == first))).ShouldBeEmpty();
+        (await WithUnitOfWorkAsync(() => _warnings.GetListAsync(x => x.PantryItemId == second)))
+            .ShouldHaveSingleItem().Id.ShouldBe(retained.Id);
     }
 
     [Fact]

@@ -137,6 +137,23 @@ La auditoría usa UTC y consulta siete días por defecto, con un máximo de 90. 
 
 La cobertura unitaria de Domain y Application fue de 280/673 líneas (41,60 %).
 
+## TP15 - Regresión de Mi despensa
+
+Probamos el listado paginado por usuario, la edición de cantidad, unidad y nota privada, el consumo y la eliminación. Con dos sesiones y una base SQL Server de prueba verificamos que las operaciones sobre un ítem ajeno se rechazan y que, al eliminar el propio, se conserva el aviso del otro usuario.
+
+La cobertura unitaria pasó de 280/673 a 390/673 líneas (57,95 %) con la parte de despensa del [issue #38](https://github.com/ds-2026-grupo-21/LosTresMosqueteros/issues/38). La meta del incremento completo es 60 %.
+
+Para repetir la medición, ejecutar desde la raíz sobre una misma revisión y elegir una carpeta de resultados nueva:
+
+```powershell
+$resultados = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
+dotnet test test/LosTresMosqueteros.Domain.Tests -c Release --settings CodeCoverage.runsettings --collect:"Code Coverage;Format=Cobertura" --results-directory "$resultados/Domain"
+dotnet test test/LosTresMosqueteros.Application.Tests -c Release --settings CodeCoverage.runsettings --collect:"Code Coverage;Format=Cobertura" --results-directory "$resultados/Application"
+$dominio = Get-ChildItem "$resultados/Domain" -Recurse -Filter *.cobertura.xml
+$aplicacion = Get-ChildItem "$resultados/Application" -Recurse -Filter *.cobertura.xml
+./etc/scripts/medir-cobertura-unitaria.ps1 -DomainXml $dominio.FullName -ApplicationXml $aplicacion.FullName
+```
+
 ## Documentación y continuidad
 
 - [Catálogo externo: contratos, paginación y comprobaciones](docs/TP11-Catalogo.md).
