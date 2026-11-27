@@ -154,6 +154,14 @@ $aplicacion = Get-ChildItem "$resultados/Application" -Recurse -Filter *.cobertu
 ./etc/scripts/medir-cobertura-unitaria.ps1 -DomainXml $dominio.FullName -ApplicationXml $aplicacion.FullName
 ```
 
+### Auditoría y métricas de integración (RF-04 y HU-05)
+
+Las pruebas de auditoría usan un reloj fijo para comprobar los siete días UTC por defecto, el cambio de día a medianoche, la aceptación de 90 días inclusivos y el rechazo de 91. Las pruebas de métricas usan datos de prueba sin llamadas externas y verifican los totales y las duraciones por operación, el período sin actividad y el aviso de fallas. El aviso queda apagado con 399 fallas de 2.000 (19,95 %) y se activa con 400 (20 %).
+
+En una base SQL Server de prueba, aplicamos las migraciones y verificamos que ambos endpoints devuelvan 200 con permiso, 403 sin permiso y 401 sin sesión. La edición de un ítem apareció en auditoría y la nota privada quedó visible solo en la despensa del usuario. Las métricas coincidieron con los datos guardados en SQL Server.
+
+Con las tres partes del TP15, la medición en Release cubrió 602 de 673 líneas válidas (89,45 %) en Domain y Application. Las clases con más líneas pendientes son `ExternalApiCallRecorder` (27), `ProductoAppService` (20) y `PantryItem` (8).
+
 ## Documentación y continuidad
 
 - [Catálogo externo: contratos, paginación y comprobaciones](docs/TP11-Catalogo.md).
