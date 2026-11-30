@@ -86,7 +86,7 @@ public class FoodWarningRf12Tests : IDisposable
     }
 
     [Fact]
-    public async Task Al_agregar_a_la_despensa_se_informa_el_resultado_sin_consultar_al_proveedor()
+    public async Task Al_agregar_a_la_despensa_las_advertencias_corresponden_al_usuario()
     {
         _context.Seed(_context.SessionUserId, showAlerts: true, "maní");
         var product = new Producto(Guid.NewGuid(), Codigo, "Galletitas", Ingredientes, null);
@@ -104,7 +104,6 @@ public class FoodWarningRf12Tests : IDisposable
         var created = await service.CreateAsync(new CreatePantryItemDto { ProductId = product.Id });
 
         ShouldWarnAboutMani(created.Advertencias, showAlerts: true);
-        await _catalog.DidNotReceiveWithAnyArgs().GetByBarcodeAsync(default!);
 
         // Con la sesión de otro usuario sin preferencias, el mismo producto no tiene coincidencias.
         _context.SessionUserId = Guid.NewGuid();

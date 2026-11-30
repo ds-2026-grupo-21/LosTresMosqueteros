@@ -9,7 +9,7 @@ using Xunit;
 namespace LosTresMosqueteros.Preferences;
 
 /// <summary>
-/// Pruebas unitarias de RF-11: consulta inicial, alta y actualización de las preferencias
+/// Pruebas unitarias de RF-03: consulta inicial, alta y actualización de las preferencias
 /// del usuario de la sesión, con el repositorio simulado.
 /// </summary>
 public class PreferenceAppServiceTests : IDisposable

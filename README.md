@@ -162,6 +162,8 @@ En una base SQL Server de prueba, aplicamos las migraciones y verificamos que am
 
 Con las tres partes del TP15, la medición en Release cubrió 602 de 673 líneas válidas (89,45 %) en Domain y Application. Las clases con más líneas pendientes son `ExternalApiCallRecorder` (27), `ProductoAppService` (20) y `PantryItem` (8).
 
+Pasaron 312 pruebas de .NET y 98 de Angular. Desde el navegador guardamos preferencias y una nota privada, comprobamos su persistencia en SQL Server y consultamos auditoría y métricas con la cuenta administradora. La [Wiki del TP15](https://github.com/ds-2026-grupo-21/LosTresMosqueteros/wiki/TP15-Regresion-y-cobertura) reúne la evidencia por requisito e historia de usuario.
+
 ## Documentación y continuidad
 
 - [Catálogo externo: contratos, paginación y comprobaciones](docs/TP11-Catalogo.md).
