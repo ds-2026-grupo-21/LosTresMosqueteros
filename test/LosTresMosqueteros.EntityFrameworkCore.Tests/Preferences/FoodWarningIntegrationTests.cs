@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using LosTresMosqueteros.Pantry;
 using LosTresMosqueteros.Preferences;
 using LosTresMosqueteros.Productos;
+using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using Shouldly;
 using Volo.Abp.Application.Dtos;
@@ -26,6 +27,12 @@ public class FoodWarningIntegrationTests : LosTresMosqueterosApplicationTestBase
     private readonly IPreferenceAppService _preferences;
     private readonly ICurrentPrincipalAccessor _principal;
     private readonly IProductoRepository _products;
+
+    protected override void BeforeAddApplication(IServiceCollection services)
+    {
+        base.BeforeAddApplication(services);
+        services.AddSingleton(CatalogWith("Harina, maní", "en:peanuts"));
+    }
 
     public FoodWarningIntegrationTests()
     {
@@ -202,16 +209,23 @@ public class FoodWarningIntegrationTests : LosTresMosqueterosApplicationTestBase
         await SetPreferencesAsync(userA, true, "Maní");
         await SetPreferencesAsync(userB, true, "Lactosa");
 
-        var product = await WithUnitOfWorkAsync(() => _products.InsertAsync(
-            Producto.DesdeCatalogo(Guid.NewGuid(), Codigo, "Galletas", null, null, null,
-                "Harina, maní", "en:peanuts", null, null), autoSave: true));
+        var catalog = GetRequiredService<IExternalProductCatalogClient>();
+        Guid productId;
+        using (AsUser(userA))
+        {
+            var guardar = GetRequiredService<IGuardarProductoExternoAppService>();
+            var saved = await guardar.SaveAsync(new() { CodigoBarras = Codigo });
+            productId = saved.Producto.ShouldNotBeNull().Id;
+            await catalog.Received(1).GetByBarcodeAsync(Codigo);
+            catalog.ClearReceivedCalls();
+        }
         var pantry = GetRequiredService<IPantryAppService>();
 
         using (AsUser(userA))
         {
             var created = await pantry.CreateAsync(new CreatePantryItemDto
             {
-                ProductId = product.Id,
+                ProductId = productId,
                 Quantity = 1,
                 Unit = "unidad"
             });
@@ -225,7 +239,7 @@ public class FoodWarningIntegrationTests : LosTresMosqueterosApplicationTestBase
         {
             var created = await pantry.CreateAsync(new CreatePantryItemDto
             {
-                ProductId = product.Id,
+                ProductId = productId,
                 Quantity = 1,
                 Unit = "unidad"
             });
@@ -234,5 +248,7 @@ public class FoodWarningIntegrationTests : LosTresMosqueterosApplicationTestBase
             var list = await pantry.GetListAsync(new PagedResultRequestDto { MaxResultCount = 10 });
             list.Items.ShouldHaveSingleItem().Id.ShouldBe(created.Id);
         }
+
+        await catalog.DidNotReceiveWithAnyArgs().GetByBarcodeAsync(default!);
     }
 }

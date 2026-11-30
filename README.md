@@ -137,6 +137,33 @@ La auditoría usa UTC y consulta siete días por defecto, con un máximo de 90. 
 
 La cobertura unitaria de Domain y Application fue de 280/673 líneas (41,60 %).
 
+## TP15 - Regresión de Mi despensa
+
+Probamos el listado paginado por usuario, la edición de cantidad, unidad y nota privada, el consumo y la eliminación. Con dos sesiones y una base SQL Server de prueba verificamos que las operaciones sobre un ítem ajeno se rechazan y que, al eliminar el propio, se conserva el aviso del otro usuario.
+
+La cobertura unitaria pasó de 280/673 a 390/673 líneas (57,95 %) con la parte de despensa del [issue #38](https://github.com/ds-2026-grupo-21/LosTresMosqueteros/issues/38). La meta del incremento completo es 60 %.
+
+Para repetir la medición, ejecutar desde la raíz sobre una misma revisión y elegir una carpeta de resultados nueva:
+
+```powershell
+$resultados = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
+dotnet test test/LosTresMosqueteros.Domain.Tests -c Release --settings CodeCoverage.runsettings --collect:"Code Coverage;Format=Cobertura" --results-directory "$resultados/Domain"
+dotnet test test/LosTresMosqueteros.Application.Tests -c Release --settings CodeCoverage.runsettings --collect:"Code Coverage;Format=Cobertura" --results-directory "$resultados/Application"
+$dominio = Get-ChildItem "$resultados/Domain" -Recurse -Filter *.cobertura.xml
+$aplicacion = Get-ChildItem "$resultados/Application" -Recurse -Filter *.cobertura.xml
+./etc/scripts/medir-cobertura-unitaria.ps1 -DomainXml $dominio.FullName -ApplicationXml $aplicacion.FullName
+```
+
+### Auditoría y métricas de integración (RF-04 y HU-05)
+
+Las pruebas de auditoría usan un reloj fijo para comprobar los siete días UTC por defecto, el cambio de día a medianoche, la aceptación de 90 días inclusivos y el rechazo de 91. Las pruebas de métricas usan datos de prueba sin llamadas externas y verifican los totales y las duraciones por operación, el período sin actividad y el aviso de fallas. El aviso queda apagado con 399 fallas de 2.000 (19,95 %) y se activa con 400 (20 %).
+
+En una base SQL Server de prueba, aplicamos las migraciones y verificamos que ambos endpoints devuelvan 200 con permiso, 403 sin permiso y 401 sin sesión. La edición de un ítem apareció en auditoría y la nota privada quedó visible solo en la despensa del usuario. Las métricas coincidieron con los datos guardados en SQL Server.
+
+Con las tres partes del TP15, la medición en Release cubrió 602 de 673 líneas válidas (89,45 %) en Domain y Application. Las clases con más líneas pendientes son `ExternalApiCallRecorder` (27), `ProductoAppService` (20) y `PantryItem` (8).
+
+Pasaron 312 pruebas de .NET y 98 de Angular. Desde el navegador guardamos preferencias y una nota privada, comprobamos su persistencia en SQL Server y consultamos auditoría y métricas con la cuenta administradora. La [Wiki del TP15](https://github.com/ds-2026-grupo-21/LosTresMosqueteros/wiki/TP15-Regresion-y-cobertura) reúne la evidencia por requisito e historia de usuario.
+
 ## Documentación y continuidad
 
 - [Catálogo externo: contratos, paginación y comprobaciones](docs/TP11-Catalogo.md).

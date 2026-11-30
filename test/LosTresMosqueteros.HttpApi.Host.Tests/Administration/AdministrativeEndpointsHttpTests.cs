@@ -6,7 +6,11 @@ using System.Security.Claims;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Xml.Linq;
+using LosTresMosqueteros.Auditing;
 using LosTresMosqueteros.EntityFrameworkCore;
+using LosTresMosqueteros.Integrations;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.DataProtection;
@@ -20,6 +24,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using NSubstitute;
 using Shouldly;
 using Volo.Abp.AspNetCore.Mvc;
@@ -29,12 +34,16 @@ using Volo.Abp.Modularity;
 using Volo.Abp.Security.Claims;
 using Xunit;
 
-namespace LosTresMosqueteros.Auditing;
+namespace LosTresMosqueteros.Administration;
 
-public class AuditEntryHttpTests
+public class AdministrativeEndpointsHttpTests
 {
-    [Fact]
-    public async Task El_endpoint_responde_401_403_y_200_segun_la_sesion_y_el_permiso()
+    [Theory]
+    [InlineData("/api/app/audit-entry?fromDate=2026-11-22&toDate=2026-11-22&result=0&maxResultCount=10",
+        "totalCount", "items", 0)]
+    [InlineData("/api/app/integration-metrics?days=7", "totalCalls", "operations", 2)]
+    public async Task El_endpoint_responde_401_403_y_200_segun_la_sesion_y_el_permiso(
+        string route, string totalProperty, string collectionProperty, int collectionCount)
     {
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseUrls("http://127.0.0.1:0");
@@ -47,23 +56,12 @@ public class AuditEntryHttpTests
         builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme)
             .AddCookie(IdentityConstants.ApplicationScheme);
         LosTresMosqueterosHttpApiHostModule.ConfigureApiCookieResponses(builder.Services);
-        await builder.AddApplicationAsync<AuditEntryHttpTestModule>();
+        await builder.AddApplicationAsync<AdministrativeEndpointsHttpTestModule>();
 
         await using var app = builder.Build();
         await app.InitializeApplicationAsync();
         app.UseRouting();
         app.UseAuthentication();
-        // Este encabezado simula la identidad solo dentro del host de pruebas.
-        app.Use(async (context, next) =>
-        {
-            if (context.Request.Headers.TryGetValue("X-Test-Role", out var role))
-            {
-                context.User = new ClaimsPrincipal(new ClaimsIdentity(
-                    new[] { new Claim(AbpClaimTypes.Role, role.ToString()) }, "Test"));
-            }
-
-            await next(context);
-        });
         app.UseUnitOfWork();
         app.UseAuthorization();
         app.UseConfiguredEndpoints();
@@ -71,37 +69,50 @@ public class AuditEntryHttpTests
 
         var address = app.Services.GetRequiredService<IServer>().Features
             .Get<IServerAddressesFeature>()!.Addresses.Single();
-        using var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
+        using var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
         {
             BaseAddress = new Uri(address)
         };
-        const string route = "/api/app/audit-entry?fromDate=2026-11-22&toDate=2026-11-22&result=0&maxResultCount=10";
 
         using var anonymous = await client.GetAsync(route);
         anonymous.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
 
-        client.DefaultRequestHeaders.Add("X-Test-Role", "user");
-        using var forbidden = await client.GetAsync(route);
+        var scheme = IdentityConstants.ApplicationScheme;
+        var cookieOptions = app.Services.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>().Get(scheme);
+        using var userRequest = CreateSessionRequest(route, "user", cookieOptions);
+        using var forbidden = await client.SendAsync(userRequest);
         forbidden.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
 
-        client.DefaultRequestHeaders.Remove("X-Test-Role");
-        client.DefaultRequestHeaders.Add("X-Test-Role", "admin");
-        using var authorized = await client.GetAsync(route);
+        using var adminRequest = CreateSessionRequest(route, "admin", cookieOptions);
+        using var authorized = await client.SendAsync(adminRequest);
         authorized.StatusCode.ShouldBe(HttpStatusCode.OK);
         using var json = JsonDocument.Parse(await authorized.Content.ReadAsStringAsync());
-        json.RootElement.GetProperty("totalCount").GetInt64().ShouldBe(0);
-        json.RootElement.GetProperty("items").GetArrayLength().ShouldBe(0);
+        json.RootElement.GetProperty(totalProperty).GetInt64().ShouldBe(0);
+        json.RootElement.GetProperty(collectionProperty).GetArrayLength().ShouldBe(collectionCount);
+    }
+
+    private static HttpRequestMessage CreateSessionRequest(string route, string role, CookieAuthenticationOptions options)
+    {
+        // La cookie se firma con las claves efímeras del host de pruebas.
+        var scheme = IdentityConstants.ApplicationScheme;
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(
+            [new Claim(AbpClaimTypes.UserId, Guid.NewGuid().ToString()), new Claim(AbpClaimTypes.Role, role)], scheme));
+        var ticket = new AuthenticationTicket(principal, new AuthenticationProperties(), scheme);
+        var request = new HttpRequestMessage(HttpMethod.Get, route);
+        request.Headers.Add("Cookie", $"{options.Cookie.Name}={options.TicketDataFormat.Protect(ticket)}");
+        return request;
     }
 }
 
 [DependsOn(typeof(AbpAspNetCoreMvcModule), typeof(LosTresMosqueterosEntityFrameworkCoreTestModule))]
-public class AuditEntryHttpTestModule : AbpModule
+public class AdministrativeEndpointsHttpTestModule : AbpModule
 {
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
         Configure<AbpAspNetCoreMvcOptions>(options =>
             options.ConventionalControllers.Create(typeof(AuditEntryAppService).Assembly, settings =>
-                settings.TypePredicate = type => type == typeof(AuditEntryAppService)));
+                settings.TypePredicate = type =>
+                    type == typeof(AuditEntryAppService) || type == typeof(IntegrationMetricsAppService)));
 
         // Restaurar los servicios reales que el módulo base reemplaza para las pruebas de aplicación.
         context.Services.Replace(ServiceDescriptor.Transient<IAuthorizationService, AbpAuthorizationService>());
