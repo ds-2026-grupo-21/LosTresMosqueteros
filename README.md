@@ -43,7 +43,7 @@ Remove-Item Env:InitialAdmin__Password
 
 Para reproducir los seis ítems de ejemplo del TP08 en una base de prueba, cargar antes un producto y ejecutar el migrador con `DataSeed__IncludeSamplePantry=true`. En la instalación normal los datos de ejemplo están desactivados.
 
-Si la cuenta ya existe, se puede omitir la variable de contraseña. Volver a ejecutar el migrador conserva la cuenta y sus datos. Si una migración detecta códigos de barras duplicados, revisar esos productos antes de reintentar.
+Si la cuenta ya existe, se puede omitir la variable de contraseña. Volver a ejecutar el migrador conserva la cuenta y sus datos. Si la instalación se creó con la contraseña de ejemplo anterior, quien administra esa instalación debe cambiarla desde **Mi cuenta**, cerrar sesión y comprobar el ingreso con la nueva. Registrar en el issue sólo el entorno y el resultado. Si una migración detecta códigos de barras duplicados, revisar esos productos antes de reintentar.
 
 **3. Iniciar la API** en la misma terminal para conservar la conexión. En una instalación nueva, generar una frase de cifrado aleatoria y conservarla en el almacén privado del entorno. En una instalación existente, usar su valor vigente para mantener legibles los datos cifrados.
 
@@ -62,7 +62,7 @@ cd angular
 yarn start
 ```
 
-Abrir [localhost:4200](http://localhost:4200). Para probar la privacidad de los ítems, ingresar con dos cuentas y agregar un producto a la despensa de una de ellas.
+Abrir [localhost:4200](http://localhost:4200). Para comprobar el acceso privado, ingresar a **Mi despensa**, cerrar sesión desde el menú de la cuenta y volver a abrir `/pantry`. La aplicación debe pedir el ingreso otra vez. Las instrucciones para regenerar los proxies están en el [README de Angular](angular/README.md). Para probar la privacidad de los ítems, ingresar con dos cuentas y agregar un producto a la despensa de una de ellas.
 
 ### Configuración de despliegue
 
