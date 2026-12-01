@@ -81,7 +81,7 @@ yarn build:prod
 Pop-Location
 ```
 
-Las suites usan proveedores simulados y bases de prueba. Para la entrega también verificamos las migraciones en SQL Server y el recorrido de Angular con la API. El mínimo de la cátedra es **70 % de líneas del código propio de Dominio y Aplicación cubiertas por pruebas unitarias**. El grupo se propuso llegar al **90 %** en el cierre. La [matriz de requisitos y pruebas](https://github.com/ds-2026-grupo-21/LosTresMosqueteros/wiki/Verificacion-de-la-aplicacion) detalla la evidencia y la revisión medida. Los dos jobs de integración continua son `backend` y `frontend`. [GitHub Actions](https://github.com/ds-2026-grupo-21/LosTresMosqueteros/actions).
+Las suites usan proveedores simulados y bases de prueba. Para la entrega también verificamos las migraciones en SQL Server y el recorrido de Angular con la API. El mínimo de la cátedra es **70 % de líneas del código propio de Dominio y Aplicación cubiertas por pruebas unitarias**. El grupo se propuso llegar al **90 %** en el cierre. El [issue de verificación final](https://github.com/ds-2026-grupo-21/LosTresMosqueteros/issues/40) reúne las comprobaciones pendientes. Los dos jobs de integración continua son `backend` y `frontend`. [GitHub Actions](https://github.com/ds-2026-grupo-21/LosTresMosqueteros/actions).
 
 Para repetir la medición en una misma revisión, desde la raíz:
 
