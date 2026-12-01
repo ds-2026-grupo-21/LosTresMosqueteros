@@ -33,24 +33,11 @@ $jobs += Start-Job -Name "DbMigrator" -ScriptBlock {
     $ErrorActionPreference = "Stop"
     Set-Location (Join-Path $using:scriptRoot "../../src/LosTresMosqueteros.DbMigrator")
     dotnet run
-    dotnet run
 
     if ($LASTEXITCODE -ne 0) {
         throw "dotnet run (DbMigrator) exited with code $LASTEXITCODE"
     }
 }
-
-Write-StudioStep "Creating development certificate"
-$jobs += Start-Job -Name "DevCert" -ScriptBlock {
-    $ErrorActionPreference = "Stop"
-    Set-Location (Join-Path $using:scriptRoot "../../src/LosTresMosqueteros.HttpApi.Host")
-    dotnet dev-certs https -v -ep openiddict.pfx -p a56223bd-7894-4dd9-84cb-962aa1a0a89a
-
-    if ($LASTEXITCODE -ne 0) {
-        throw "dotnet dev-certs exited with code $LASTEXITCODE"
-    }
-}
-
 
 Write-StudioStep "Waiting for initialization jobs"
 while (($jobs | Where-Object { $_.State -eq 'Running' }).Count -gt 0) {

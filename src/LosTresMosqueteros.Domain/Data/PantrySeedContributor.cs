@@ -1,5 +1,5 @@
-﻿using System;
-using System.Linq;
+using System;
+using Microsoft.Extensions.Configuration;
 using System.Threading.Tasks;
 using LosTresMosqueteros.Pantry;
 using LosTresMosqueteros.Productos;
@@ -23,29 +23,32 @@ public class PantrySeedContributor : IDataSeedContributor, ITransientDependency
     private readonly IRepository<Producto, Guid> _productos;
     private readonly IGuidGenerator _guidGenerator;
     private readonly IClock _clock;
+    private readonly IConfiguration _configuration;
 
     public PantrySeedContributor(
         IRepository<PantryItem, Guid> items,
         IRepository<Producto, Guid> productos,
         IGuidGenerator guidGenerator,
-        IClock clock)
+        IClock clock,
+        IConfiguration configuration)
     {
         _items = items;
         _productos = productos;
         _guidGenerator = guidGenerator;
         _clock = clock;
+        _configuration = configuration;
     }
 
     public async Task SeedAsync(DataSeedContext context)
     {
-        // Idempotente: si ya hay ítems del propietario de prueba, no se repite
-        if (await _items.AnyAsync(x => x.OwnerId == SeedOwnerId))
+        if (!_configuration.GetValue<bool>("DataSeed:IncludeSamplePantry") ||
+            await _items.AnyAsync(x => x.OwnerId == SeedOwnerId))
         {
             return;
         }
 
         // Se usa un producto existente; si no hay ninguno, no se siembra nada
-        var producto = (await _productos.GetListAsync()).FirstOrDefault();
+        var producto = await _productos.FirstOrDefaultAsync();
         if (producto is null)
         {
             return;
