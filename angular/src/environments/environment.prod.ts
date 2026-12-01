@@ -29,7 +29,7 @@ export const environment = {
     },
   },
   remoteEnv: {
-    url: '/getEnvConfig',
+    url: '/dynamic-env.json',
     mergeStrategy: 'deepmerge'
   }
 } as Environment;

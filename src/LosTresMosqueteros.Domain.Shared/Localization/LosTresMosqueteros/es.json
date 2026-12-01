@@ -1,6 +1,8 @@
 {
   "culture": "es",
   "texts": {
+    "Home:Title": "Despensa inteligente",
+    "Home:Description": "Consultá alimentos de Open Food Facts y organizá los productos y vencimientos de tu despensa.",
     "Menu:Audit": "Auditoría",
     "Audit:From": "Desde",
     "Audit:To": "Hasta",

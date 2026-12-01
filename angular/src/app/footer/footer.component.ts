@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 
 @Component({
-  selector: 'abp-footer',
+  selector: 'app-footer',
   template: `
     <div class="lpx-footbar-container end-0">
       <div class="lpx-footbar">
@@ -12,15 +12,12 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
           <a href="https://volosoft.com/" target="_blank">Volosoft</a>
         </div>
         <div class="lpx-footbar-solo-links">
-          <a href="#">About</a>
-          <a href="#">Privacy</a>
-          <a href="#">Contact</a>
+          <a href="https://world.openfoodfacts.org/">Open Food Facts</a>
         </div>
       </div>
     </div>
   `,
-  changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class FooterComponent {
-  currentYear = new Date().getFullYear();
+  readonly currentYear = new Date().getFullYear();
 }
