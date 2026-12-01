@@ -52,6 +52,8 @@
   <ItemGroup>
     <Compile Remove="Logs\**" />
     <Content Remove="Logs\**" />
+    <Content Update="appsettings.secrets.json" CopyToPublishDirectory="Never" />
+    <Content Remove="**/*.pfx" />
     <EmbeddedResource Remove="Logs\**" />
     <None Remove="Logs\**" />
   </ItemGroup>
