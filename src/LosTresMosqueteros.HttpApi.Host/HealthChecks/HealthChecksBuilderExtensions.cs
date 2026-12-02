@@ -1,5 +1,6 @@
-﻿using System;
-using HealthChecks.UI.Client;
+using System;
+using System.Linq;
+using LosTresMosqueteros.Permissions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Http;
@@ -10,6 +11,8 @@ namespace LosTresMosqueteros.HealthChecks;
 
 public static class HealthChecksBuilderExtensions
 {
+    private const string MonitoringPermission = LosTresMosqueterosPermissions.Administration.IntegrationMetrics;
+
     public static void AddLosTresMosqueterosHealthChecks(this IServiceCollection services)
     {
         // Add your health checks here
@@ -52,9 +55,22 @@ public static class HealthChecksBuilderExtensions
                     new HealthCheckOptions
                     {
                         Predicate = _ => true,
-                        ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse,
+                        ResponseWriter = (http, report) => http.Response.WriteAsJsonAsync(new
+                        {
+                            status = report.Status.ToString(),
+                            entries = new { }
+                        }),
                         AllowCachingResponses = false,
                     });
+
+                endpointContext.Endpoints.MapHealthChecks("/health-details", new HealthCheckOptions
+                {
+                    ResponseWriter = (http, report) => http.Response.WriteAsJsonAsync(new
+                    {
+                        status = report.Status.ToString(),
+                        checks = report.Entries.ToDictionary(entry => entry.Key, entry => entry.Value.Status.ToString())
+                    })
+                }).RequireAuthorization(MonitoringPermission);
             });
         });
 
@@ -67,7 +83,7 @@ public static class HealthChecksBuilderExtensions
         {
             routerOptions.EndpointConfigureActions.Add(endpointContext =>
             {
-                endpointContext.Endpoints.MapHealthChecksUI(setupOption);
+                endpointContext.Endpoints.MapHealthChecksUI(setupOption).RequireAuthorization(MonitoringPermission);
             });
         });
 
