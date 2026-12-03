@@ -15,7 +15,7 @@ Cada persona puede consultar productos en Open Food Facts, guardarlos en el cat�
 
 ## Ejecutar en desarrollo
 
-Se necesitan .NET SDK 10, SQL Server Developer o Express, Node.js 24 (desde 24.15), Yarn Classic 1.22 y la [CLI de ABP](https://abp.io/docs/latest/cli). Los ejemplos usan PowerShell 7 y parten de la raíz del repositorio.
+Se necesitan .NET SDK 10, SQL Server Developer o Express, Node.js 24 (desde 24.15), Yarn Classic 1.22 y la [CLI de ABP](https://abp.io/docs/latest/cli). Los ejemplos parten de la raíz del repositorio y usan PowerShell 7. Los pasos del migrador y de la API también se pueden ejecutar en Windows PowerShell 5.1.
 
 **1. Preparar dependencias y HTTPS.**
 
@@ -30,25 +30,25 @@ yarn install --frozen-lockfile
 Pop-Location
 ```
 
-**2. Crear o actualizar la base.** Usar la misma conexión para el migrador y la API. En la primera ejecución, elegir la contraseña de la cuenta `admin` y conservarla de forma privada. Para una instancia Express, reemplazar `localhost` por `localhost\SQLEXPRESS`.
+**2. Crear o actualizar la base.** Usar la misma conexión para el migrador y la API. En una base nueva, elegir la contraseña de la cuenta `admin` y conservarla de forma privada. Si la cuenta ya existe, omitir la línea que asigna `InitialAdmin__Password`. Para una instancia Express, reemplazar `localhost` por `localhost\SQLEXPRESS`.
 
 ```powershell
 $env:ConnectionStrings__Default = 'Server=localhost;Database=LosTresMosqueteros;Trusted_Connection=True;TrustServerCertificate=True'
-$env:InitialAdmin__Password = Read-Host 'Contraseña inicial de admin' -MaskInput
+$env:InitialAdmin__Password = [System.Net.NetworkCredential]::new('', (Read-Host 'Contraseña inicial de admin' -AsSecureString)).Password
 Push-Location src/LosTresMosqueteros.DbMigrator
 dotnet run
 Pop-Location
-Remove-Item Env:InitialAdmin__Password
+Remove-Item Env:InitialAdmin__Password -ErrorAction SilentlyContinue
 ```
 
 Para reproducir los seis ítems de ejemplo del TP08 en una base de prueba, cargar antes un producto y ejecutar el migrador con `DataSeed__IncludeSamplePantry=true`. En la instalación normal los datos de ejemplo están desactivados.
 
-Si la cuenta ya existe, se puede omitir la variable de contraseña. Volver a ejecutar el migrador conserva la cuenta y sus datos. Si la instalación se creó con la contraseña de ejemplo anterior, quien administra esa instalación debe cambiarla desde **Mi cuenta**, cerrar sesión y comprobar el ingreso con la nueva. Registrar en el issue sólo el entorno y el resultado. Si una migración detecta códigos de barras duplicados, revisar esos productos antes de reintentar.
+Volver a ejecutar el migrador conserva la cuenta existente y sus datos. Si la instalación se creó con la contraseña de ejemplo anterior, quien administra esa instalación debe cambiarla desde **Mi cuenta**, cerrar sesión y comprobar el ingreso con la nueva. Registrar en el issue sólo el entorno y el resultado. Si una migración detecta códigos de barras duplicados, revisar esos productos antes de reintentar.
 
 **3. Iniciar la API** en la misma terminal para conservar la conexión. En una instalación nueva, generar una frase de cifrado aleatoria y conservarla en el almacén privado del entorno. En una instalación existente, usar su valor vigente para mantener legibles los datos cifrados.
 
 ```powershell
-$env:StringEncryption__DefaultPassPhrase = Read-Host 'Frase de cifrado de esta instalación' -MaskInput
+$env:StringEncryption__DefaultPassPhrase = [System.Net.NetworkCredential]::new('', (Read-Host 'Frase de cifrado de esta instalación' -AsSecureString)).Password
 Push-Location src/LosTresMosqueteros.HttpApi.Host
 dotnet run
 ```
