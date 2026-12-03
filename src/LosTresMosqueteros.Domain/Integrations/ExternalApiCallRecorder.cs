@@ -50,8 +50,9 @@ public class ExternalApiCallRecorder : IExternalApiCallRecorder, ITransientDepen
         }
         catch (Exception exception)
         {
-            _logger.LogWarning(exception,
-                "No se pudo registrar la métrica de {Operation} con resultado {Outcome}.", operation, outcome);
+            _logger.LogWarning(
+                "No se pudo registrar la métrica de {Operation} con resultado {Outcome} ({ErrorType}).",
+                operation, outcome, exception.GetType().Name);
         }
     }
 }
