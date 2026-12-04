@@ -1,4 +1,4 @@
-# Files listed here are hidden from ABP Studio AI Assistant.
+# ABP Studio exclusions for local files and sensitive configuration.
 # Syntax is identical to .gitignore.
 
 # Secrets and sensitive configuration
