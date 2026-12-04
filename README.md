@@ -75,3 +75,18 @@ Las direcciones y el certificado para una instalación publicada están en la [g
 El 3 de diciembre de 2026, desde la aplicación, Product Opener API v3 devolvió la ficha de `3017620422003` y la imagen se cargó. Search-a-licious devolvió diez productos por página en las dos primeras páginas de «nutella» y se pudo abrir una ficha desde la segunda página. En otra comprobación, dos guardados simultáneos del mismo código devolvieron el mismo identificador interno y dejaron una fila en SQL Server.
 
 Para repetirlo, iniciá sesión, abrí **Catálogo**, consultá el código y después buscá «nutella». Los productos, el orden y los datos disponibles pueden variar. [Contratos de integración](docs/TP11-Catalogo.md) · [Diseño técnico y diagrama de dominio](docs/Diseno-tecnico.md)
+
+## Ejecutar las pruebas
+
+Desde la raíz del proyecto en PowerShell:
+
+```powershell
+dotnet test LosTresMosqueteros.slnx -c Release
+Push-Location angular
+yarn lint
+yarn test --watch=false
+yarn build:prod
+Pop-Location
+```
+
+Las pruebas del proveedor usan respuestas controladas. El apartado anterior explica cómo repetir la consulta real.
