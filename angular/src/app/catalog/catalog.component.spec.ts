@@ -176,10 +176,33 @@ describe('CatalogComponent', () => {
 
   it('muestra datos ausentes y vuelve a los resultados', () => {
     const c = fixture.componentInstance; c.text.setValue('leche'); c.search();
-    searches[0].next({ productos: [{ codigoBarras: '00000001', nombre: 'Leche' }] });
+    searches[0].next({ pagina: 1, productos: [{ codigoBarras: '12345678', nombre: 'Leche' }], paginasDisponibles: 2 });
+    c.page(1);
+    searches[1].next({ pagina: 2, productos: [{ codigoBarras: '00000001', nombre: 'Leche entera' }], paginasDisponibles: 2 });
     c.open('00000001'); details[0].next({ resultado: ResultadoConsultaExterna.Encontrado, nombre: 'Leche' });
     fixture.detectChanges(); expect(fixture.nativeElement.textContent).toContain('::Catalog:Unavailable');
-    c.back(); expect(c.state()).toBe('results');
+    const back: HTMLButtonElement = fixture.nativeElement.querySelector('.catalog > button.btn-link');
+    expect(back.textContent).toContain('::Catalog:Back');
+    back.click();
+    fixture.detectChanges();
+    expect(c.state()).toBe('results');
+    expect(c.results()?.pagina).toBe(2);
+    expect(fixture.nativeElement.querySelector('.results').textContent).toContain('Leche entera');
+  });
+
+  it('permite consultar otro código cuando se abrió el detalle sin buscar por texto', () => {
+    const c = fixture.componentInstance;
+    c.code.setValue('00000001');
+    c.openCode();
+    details[0].next({ resultado: ResultadoConsultaExterna.Encontrado, nombre: 'Leche' });
+    fixture.detectChanges();
+    const back: HTMLButtonElement = fixture.nativeElement.querySelector('.catalog > button.btn-link');
+    expect(back.textContent).toContain('::Catalog:NewQuery');
+    back.click();
+    fixture.detectChanges();
+    expect(c.state()).toBe('idle');
+    expect(c.code.value).toBe('');
+    expect(document.activeElement?.id).toBe('barcode');
   });
 
   function renderDetail(product: ExternalProductDto) {

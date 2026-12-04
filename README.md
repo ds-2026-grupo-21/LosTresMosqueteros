@@ -59,3 +59,19 @@ yarn start
 ```
 
 Ingresá en `http://localhost:4200` con `admin` y la contraseña de esa instalación. Para cargar tu primer ítem, abrí el catálogo, consultá un producto y agregalo a **Mi despensa**.
+
+### Configuración
+
+| Variable | Para qué se usa |
+| --- | --- |
+| `ConnectionStrings__Default` | Conecta el migrador y el servidor con la misma base SQL Server. |
+| `InitialAdmin__Password` | Se usa al crear el primer administrador. |
+| `StringEncryption__DefaultPassPhrase` | Configura el cifrado del servidor. Conservá el mismo valor en cada arranque de una instalación existente. |
+
+Las direcciones y el certificado para una instalación publicada están en la [guía de despliegue](docs/Despliegue.md).
+
+## Comprobar el catálogo externo
+
+El 3 de diciembre de 2026, desde la aplicación, Product Opener API v3 devolvió la ficha de `3017620422003` y la imagen se cargó. Search-a-licious devolvió cinco productos por página en las dos primeras páginas de «nutella». Guardar dos veces el mismo código devolvió el mismo identificador interno y dejó una fila en SQL Server.
+
+Para repetirlo, iniciá sesión, abrí **Catálogo**, consultá el código y después buscá «nutella». Los productos, el orden y los datos disponibles pueden variar. [Contratos de integración](docs/TP11-Catalogo.md) · [Diseño técnico y diagrama de dominio](docs/Diseno-tecnico.md)
