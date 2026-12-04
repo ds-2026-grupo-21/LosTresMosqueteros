@@ -38,3 +38,7 @@ La comprobación local se realizó con Chrome en español a 1366 px y en inglés
 Durante la preparación, dos altas en paralelo produjeron un bloqueo mutuo de SQL Server (1205) en un intento. Las cuentas del recorrido se crearon sucesivamente y se usaron en sesiones independientes.
 
 Pasaron 321 pruebas de .NET y 99 de Angular. El lint y la compilación de producción de Angular terminaron correctamente. La medición unitaria en Release cubrió 654 de 674 líneas válidas (97,03 %) en Domain y Application.
+
+### Seguimiento del bloqueo de SQL Server
+
+El 4/12/2026 se repitieron dos altas de usuarios distintos con sesiones administrativas independientes sobre una base de prueba nueva. Las solicitudes se solaparon aproximadamente 1,44 s. Ambas respondieron HTTP 200 y SQL Server registró una fila por usuario. Durante ese ensayo no apareció el 1205 en los logs de la aplicación ni en los eventos de bloqueo mutuo de la instancia. El incidente anterior sigue sin un gráfico que permita identificar la causa. Si vuelve a ocurrir, conservá la hora UTC, la instancia y el gráfico de interbloqueo en un registro privado para poder correlacionarlos.
