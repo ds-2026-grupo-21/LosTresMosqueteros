@@ -161,12 +161,88 @@ describe('CatalogComponent', () => {
     expect(c.state()).toBe('error'); c.retry(); expect(c.state()).toBe('loading');
   });
 
+  it('indica la marca ausente en la lista y permite abrir el detalle', () => {
+    const c = fixture.componentInstance;
+    c.text.setValue('arroz');
+    c.search();
+    searches[0].next({ productos: [{ codigoBarras: '00000001', nombre: 'Arroz', marca: null }] });
+    fixture.detectChanges();
+    const row: HTMLElement = fixture.nativeElement.querySelector('.results li');
+    expect(row.textContent).toContain('::Catalog:Brand');
+    expect(row.textContent).toContain('::Catalog:Unavailable');
+    row.querySelector('button')!.click();
+    expect(service.get).toHaveBeenCalledWith({ codigoBarras: '00000001' }, expect.anything());
+  });
+
   it('muestra datos ausentes y vuelve a los resultados', () => {
     const c = fixture.componentInstance; c.text.setValue('leche'); c.search();
     searches[0].next({ productos: [{ codigoBarras: '00000001', nombre: 'Leche' }] });
     c.open('00000001'); details[0].next({ resultado: ResultadoConsultaExterna.Encontrado, nombre: 'Leche' });
     fixture.detectChanges(); expect(fixture.nativeElement.textContent).toContain('::Catalog:Unavailable');
     c.back(); expect(c.state()).toBe('results');
+  });
+
+  function renderDetail(product: ExternalProductDto) {
+    fixture.componentInstance.open('00000001');
+    details[0].next(product);
+    fixture.detectChanges();
+    const catalog: HTMLElement = fixture.nativeElement.querySelector('section.catalog');
+    const fields = Object.fromEntries(
+      Array.from(catalog.querySelectorAll(':scope > dl > dt'), label => [
+        label.textContent.trim(),
+        label.nextElementSibling?.textContent.trim(),
+      ]),
+    );
+    return { catalog, fields };
+  }
+
+  it('presenta los ocho datos provistos en los campos correspondientes de la ficha', () => {
+    const imageUrl = 'https://images.openfoodfacts.org/images/products/00000001/front_es.jpg';
+    const { catalog, fields } = renderDetail({
+      resultado: ResultadoConsultaExterna.Encontrado,
+      codigoBarras: '00000001',
+      nombre: 'Arroz con leche',
+      marca: 'Marca de prueba',
+      imagenUrl: imageUrl,
+      categorias: 'Postres',
+      ingredientes: 'Arroz, leche y nueces',
+      alergenos: ['en:milk', 'en:nuts'],
+      nutriScore: 'b',
+      grupoNova: 3,
+    });
+    expect(catalog.querySelector(':scope > h2')?.textContent.trim()).toBe('Arroz con leche');
+    expect(catalog.querySelector(':scope > img')?.getAttribute('src')).toBe(imageUrl);
+    expect(fields).toEqual({
+      '::Catalog:Barcode': '00000001',
+      '::Catalog:Brand': 'Marca de prueba',
+      '::Catalog:Categories': 'Postres',
+      '::Catalog:Ingredients': 'Arroz, leche y nueces',
+      '::Catalog:Allergens': 'en:milk, en:nuts',
+      'Nutri-Score': 'b',
+      NOVA: '3',
+    });
+  });
+
+  it('identifica por separado los ocho datos ausentes en la ficha de un código encontrado', () => {
+    const { catalog, fields } = renderDetail({
+      resultado: ResultadoConsultaExterna.Encontrado,
+      codigoBarras: '00000001',
+      nombre: null, marca: null, imagenUrl: null, categorias: null,
+      ingredientes: null, alergenos: null, nutriScore: null, grupoNova: null,
+    });
+    const unavailable = '::Catalog:Unavailable';
+    expect(catalog.querySelector(':scope > h2')?.textContent.trim()).toBe(unavailable);
+    expect(catalog.querySelector(':scope > img')).toBeNull();
+    expect(catalog.querySelector('h2 + p')?.textContent.trim()).toBe('::Catalog:NoImage');
+    expect(fields).toEqual({
+      '::Catalog:Barcode': '00000001',
+      '::Catalog:Brand': unavailable,
+      '::Catalog:Categories': unavailable,
+      '::Catalog:Ingredients': unavailable,
+      '::Catalog:Allergens': unavailable,
+      'Nutri-Score': unavailable,
+      NOVA: unavailable,
+    });
   });
 
   it('el detalle muestra las coincidencias y los datos no verificables de la evaluación', () => {

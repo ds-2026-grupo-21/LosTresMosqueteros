@@ -87,6 +87,25 @@ describe('PantryEditModalComponent', () => {
     expect(update).not.toHaveBeenCalled();
   });
 
+  it('permite editar una nota sin reenviar una cantidad mayor al límite de la interfaz', () => {
+    const quantityText = '9999999999999999.99';
+    const legacyFixture = TestBed.createComponent(PantryEditModalComponent);
+    legacyFixture.componentRef.setInput('item', { ...item, quantity: Number(quantityText), quantityText });
+    legacyFixture.detectChanges();
+    const modal = legacyFixture.componentInstance;
+    modal.form.controls.privateNote.setValue('Nueva nota');
+    modal.save();
+
+    expect(modal.form.valid).toBe(true);
+    expect(update.mock.calls[0][1]).toMatchObject({ preserveQuantity: true, privateNote: 'Nueva nota' });
+    expect(update.mock.calls[0][1]).not.toHaveProperty('quantity');
+
+    modal.form.controls.quantity.setValue(null);
+    modal.save();
+    expect(update.mock.calls[1][1]).toHaveProperty('quantity', null);
+    expect(update.mock.calls[1][1]).not.toHaveProperty('preserveQuantity');
+  });
+
   it('rechaza una fecha inválida sin llamar al servidor', () => {
     component.form.patchValue({ expirationDate: '2026-13-45' });
     component.save();

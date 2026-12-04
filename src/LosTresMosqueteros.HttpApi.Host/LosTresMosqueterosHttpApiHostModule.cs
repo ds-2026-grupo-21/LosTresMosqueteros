@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Cors;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
@@ -336,6 +337,22 @@ public class LosTresMosqueterosHttpApiHostModule : AbpModule
     }
 
 
+    public static void ConfigureProductionErrorPage(IApplicationBuilder app)
+    {
+        app.UseErrorPage();
+        app.Use(async (http, next) =>
+        {
+            await next(http);
+            var path = http.Request.Path;
+            if (http.Response.StatusCode is StatusCodes.Status401Unauthorized or StatusCodes.Status403Forbidden
+                && (path.StartsWithSegments("/api") || HealthChecksBuilderExtensions.IsMonitoringPath(path))
+                && http.Features.Get<IStatusCodePagesFeature>() is { } pages)
+            {
+                pages.Enabled = false;
+            }
+        });
+    }
+
     public override async Task OnApplicationInitializationAsync(ApplicationInitializationContext context)
     {
         var app = context.GetApplicationBuilder();
@@ -352,7 +369,7 @@ public class LosTresMosqueterosHttpApiHostModule : AbpModule
 
         if (!env.IsDevelopment())
         {
-            app.UseErrorPage();
+            ConfigureProductionErrorPage(app);
         }
 
         app.UseRouting();

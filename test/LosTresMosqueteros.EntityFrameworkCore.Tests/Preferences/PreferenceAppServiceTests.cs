@@ -6,6 +6,7 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using LosTresMosqueteros.Preferences;
 using Shouldly;
+using Volo.Abp.Auditing;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Security.Claims;
 using Volo.Abp.Validation;
@@ -28,6 +29,21 @@ public class PreferenceAppServiceTests : LosTresMosqueterosApplicationTestBase<L
 
     private IDisposable AsUser(Guid id) => _principal.Change(new ClaimsPrincipal(
         new ClaimsIdentity(new[] { new Claim(AbpClaimTypes.UserId, id.ToString()) }, "Test")));
+
+    [Fact]
+    public void La_auditoria_de_la_actualizacion_omite_la_foto_y_los_datos_alimentarios()
+    {
+        var input = new UpdateUserPreferenceDto
+        {
+            ShowAlerts = true,
+            WatchedItems = new() { "preferencia-sintetica" },
+            PhotoDataUrl = "foto-sintetica"
+        };
+
+        var serialized = GetRequiredService<IAuditSerializer>().Serialize(input);
+        serialized.ShouldNotContain("preferencia-sintetica");
+        serialized.ShouldNotContain("foto-sintetica");
+    }
 
     [Fact]
     public async Task Sin_datos_previos_devuelve_los_valores_iniciales_sin_crear_filas()

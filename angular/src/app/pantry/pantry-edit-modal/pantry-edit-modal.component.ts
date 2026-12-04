@@ -52,7 +52,13 @@ export function maxTwoDecimals(control: AbstractControl): ValidationErrors | nul
         <form [formGroup]="form" (ngSubmit)="save()" novalidate>
           <div class="mb-3">
             <label class="form-label" for="quantity">{{ '::Pantry:Quantity' | abpLocalization }}</label>
-            <input id="quantity" type="number" step="any" min="0" class="form-control" formControlName="quantity" />
+            <input id="quantity" type="number" step="any" min="0" class="form-control" formControlName="quantity"
+              [attr.aria-describedby]="keepsStoredQuantity() ? 'storedQuantity' : null" />
+            @if (keepsStoredQuantity()) {
+              <div id="storedQuantity" class="form-text">
+                {{ '::Pantry:StoredQuantity' | abpLocalization: (item().quantityText ?? item().quantity?.toString() ?? '') }}
+              </div>
+            }
             @if (form.controls.quantity.touched) {
               @if (form.controls.quantity.hasError('min')) {
                 <div class="text-danger small">{{ '::Pantry:QuantityInvalid' | abpLocalization }}</div>
@@ -109,6 +115,7 @@ export function maxTwoDecimals(control: AbstractControl): ValidationErrors | nul
 export class PantryEditModalComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly pantry = inject(PantryService);
+  private readonly quantityMaximum = Validators.max(QUANTITY_MAX);
 
   readonly item = input.required<PantryItemDto>();
   readonly saved = output<void>();
@@ -121,8 +128,9 @@ export class PantryEditModalComponent implements OnInit {
   readonly form = this.fb.group({
     quantity: this.fb.control<number | null>(null, [
       Validators.min(0),
-      Validators.max(QUANTITY_MAX),
-      maxTwoDecimals,
+      control => this.keepsStoredQuantity(control.value)
+        ? null
+        : this.quantityMaximum(control) ?? maxTwoDecimals(control),
     ]),
     unit: this.fb.control<string | null>(null, [Validators.maxLength(UNIT_MAX_LENGTH)]),
     expirationDate: this.fb.control<string | null>(null, [validDate]),
@@ -143,6 +151,10 @@ export class PantryEditModalComponent implements OnInit {
     if (!visible) this.closed.emit();
   }
 
+  keepsStoredQuantity(value: number | null = this.form.controls.quantity.value): boolean {
+    return value !== null && value > QUANTITY_MAX && value === this.item().quantity;
+  }
+
   save(): void {
     if (this.saving()) return;
     if (this.form.invalid) {
@@ -152,10 +164,14 @@ export class PantryEditModalComponent implements OnInit {
 
     const value = this.form.getRawValue();
     const body: UpdatePantryItemDto = {
-      quantity: value.quantity,
       unit: value.unit?.trim() || null,
       expirationDate: value.expirationDate || null,
     };
+    if (this.keepsStoredQuantity(value.quantity)) {
+      body.preserveQuantity = true;
+    } else {
+      body.quantity = value.quantity;
+    }
     if (value.privateNote !== (this.item().privateNote ?? '')) {
       body.privateNote = value.privateNote === '' ? null : value.privateNote;
     }

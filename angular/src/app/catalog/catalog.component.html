@@ -20,7 +20,10 @@
     @case ('results') {
       <ul class="results">
         @for (item of results()?.productos; track item.codigoBarras) {
-          <li><button class="btn btn-link" (click)="open(item.codigoBarras ?? '')">{{ item.nombre || ('::Catalog:Unavailable' | abpLocalization) }}</button><span> {{ item.marca }}</span></li>
+          <li>
+            <button class="btn btn-link" (click)="open(item.codigoBarras ?? '')">{{ item.nombre || ('::Catalog:Unavailable' | abpLocalization) }}</button>
+            <span>{{ '::Catalog:Brand' | abpLocalization }}: {{ item.marca || ('::Catalog:Unavailable' | abpLocalization) }}</span>
+          </li>
         }
       </ul>
       <div class="controls"><button class="btn btn-outline-primary" [disabled]="(results()?.pagina ?? 1) <= 1" (click)="page(-1)">{{ '::Catalog:Previous' | abpLocalization }}</button><span>{{ results()?.pagina }}</span><button class="btn btn-outline-primary" [disabled]="!canNext()" (click)="page(1)">{{ '::Catalog:Next' | abpLocalization }}</button></div>

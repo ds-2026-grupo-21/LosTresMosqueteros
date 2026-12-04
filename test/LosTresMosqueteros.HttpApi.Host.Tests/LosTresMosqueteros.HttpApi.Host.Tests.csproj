@@ -17,6 +17,7 @@
 
 	<ItemGroup>
 		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+		<None Include="..\..\src\LosTresMosqueteros.HttpApi.Host\appsettings.json" Link="HostLogSettings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
 	</ItemGroup>
 
 </Project>

@@ -101,7 +101,7 @@ public class PantryAppService : LosTresMosqueterosAppService, IPantryAppService
     {
         var item = await GetOwnedItemAsync(id);
 
-        item.UpdateDetails(input.Quantity, input.Unit, input.ExpirationDate);
+        item.UpdateDetails(input.PreserveQuantity ? item.Quantity : input.Quantity, input.Unit, input.ExpirationDate);
         if (input.TryGetPrivateNote(out var note))
         {
             item.UpdatePrivateNote(note);

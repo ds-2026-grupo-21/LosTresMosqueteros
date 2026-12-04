@@ -44,7 +44,7 @@
             <dl class="item-details">
               <div>
                 <dt>{{ '::Pantry:Quantity' | abpLocalization }}</dt>
-                <dd>{{ item.quantity ?? ('::Pantry:Unavailable' | abpLocalization) }}</dd>
+                <dd>{{ item.quantityText ?? item.quantity ?? ('::Pantry:Unavailable' | abpLocalization) }}</dd>
               </div>
               <div>
                 <dt>{{ '::Pantry:Unit' | abpLocalization }}</dt>

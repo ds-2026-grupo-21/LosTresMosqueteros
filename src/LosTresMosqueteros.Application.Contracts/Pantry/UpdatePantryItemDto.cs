@@ -12,6 +12,9 @@ public class UpdatePantryItemDto : IValidatableObject
 
     public decimal? Quantity { get; set; }
 
+    /// <summary>Conserva la cantidad que ya está guardada al editar un ítem.</summary>
+    public bool PreserveQuantity { get; set; }
+
     [StringLength(50)]
     public string? Unit { get; set; }
 

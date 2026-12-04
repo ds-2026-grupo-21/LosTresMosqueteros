@@ -40,6 +40,8 @@
                   @if (product.imagenUrl) {
                     <img [src]="product.imagenUrl" alt="" width="64" height="64" loading="lazy"
                          class="object-fit-contain mt-2" />
+                  } @else {
+                    <p class="mt-2">{{ '::Catalog:NoImage' | abpLocalization }}</p>
                   }
                   <dl class="mt-2 mb-0 text-break">
                     <dt>{{ '::Catalog:Categories' | abpLocalization }}</dt>

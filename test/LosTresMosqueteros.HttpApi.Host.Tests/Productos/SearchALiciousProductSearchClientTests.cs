@@ -57,6 +57,24 @@ public class SearchALiciousProductSearchClientTests
     }
 
     [Fact]
+    public async Task Una_pagina_mixta_conserva_los_productos_consultables_y_la_paginacion_del_proveedor()
+    {
+        var json = JsonNode.Parse(RespuestaValida)!;
+        json["hits"] = JsonNode.Parse("""
+            [{"code":"ABC12345"},{"code":"0009800800049","product_name":"Producto válido"},null]
+            """);
+        using var http = CrearHttp(new RespuestaSimuladaHandler(() => Respuesta(json.ToJsonString())));
+
+        var result = await new SearchALiciousProductSearchClient(http).SearchAsync("leche", 1, 10);
+
+        result.Resultado.ShouldBe(ResultadoConsultaExterna.Encontrado);
+        result.Productos.ShouldHaveSingleItem().CodigoBarras.ShouldBe("0009800800049");
+        result.TotalResultados.ShouldBe(11);
+        result.TotalEsExacto.ShouldBe(true);
+        result.PaginasDisponibles.ShouldBe(2);
+    }
+
+    [Fact]
     public async Task Deberia_Conservar_Los_Datos_Ausentes_Del_Resumen()
     {
         var json = JsonNode.Parse(RespuestaValida)!;
@@ -157,6 +175,8 @@ public class SearchALiciousProductSearchClientTests
     [InlineData("page_size", "50")]
     [InlineData("hits", "[{\"product_name\":\"Sin identificador\"}]")]
     [InlineData("hits", "[null]")]
+    [InlineData("hits", "[{\"code\":\"ABC12345\"}]")]
+    [InlineData("hits", "[{\"code\":\"123\"}]")]
     public async Task Deberia_Rechazar_Datos_Que_No_Permiten_Navegar_La_Busqueda(string field, string value)
     {
         var json = JsonNode.Parse(RespuestaValida)!;

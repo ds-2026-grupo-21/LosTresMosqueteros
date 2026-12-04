@@ -59,6 +59,14 @@ describe('PantryComponent', () => {
     expect(fixture.nativeElement.textContent).not.toContain('::Pantry:Loading');
   });
 
+  it('muestra la cantidad decimal exacta que devuelve la API', () => {
+    const quantityText = '9999999999999999.99';
+    response.next({ items: [{ ...datedItem, quantity: Number(quantityText), quantityText }], totalCount: 1 });
+    fixture.detectChanges();
+    const values = [...fixture.nativeElement.querySelectorAll('dd')].map(dd => (dd as HTMLElement).textContent?.trim());
+    expect(values).toContain(quantityText);
+  });
+
   it('muestra resultados y respeta los datos faltantes y la cantidad cero', () => {
     response.next({ items: [{ id: '1', productName: 'Arroz', quantity: 0, unit: null, expirationDate: null, status: PantryItemStatus.Consumed }], totalCount: 1 });
     fixture.detectChanges();

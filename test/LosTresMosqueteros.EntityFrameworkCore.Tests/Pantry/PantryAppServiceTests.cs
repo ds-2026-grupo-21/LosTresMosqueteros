@@ -199,6 +199,44 @@ public class PantryAppServiceTests : LosTresMosqueterosApplicationTestBase<LosTr
     }
 
     [Fact]
+    public async Task Update_can_preserve_exact_quantity_while_editing_other_fields()
+    {
+        var productId = Guid.NewGuid();
+        await WithUnitOfWorkAsync(() => _products.InsertAsync(new Producto(productId, "22334455", "Fideos")));
+        using var user = AsUser(Guid.NewGuid());
+        const decimal originalQuantity = 9999999999999999.99m;
+        var item = await _service.CreateAsync(new CreatePantryItemDto
+        {
+            ProductId = productId,
+            Quantity = originalQuantity,
+            PreserveQuantity = true
+        });
+        var json = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        var edit = JsonSerializer.Deserialize<UpdatePantryItemDto>(
+            """{"preserveQuantity":true,"unit":"cajas","expirationDate":"2026-12-15","privateNote":"Para la cena"}""", json)!;
+
+        await _service.UpdateAsync(item.Id, edit);
+
+        var saved = await _service.GetAsync(item.Id);
+        saved.Quantity.ShouldBe(originalQuantity);
+        using var response = JsonDocument.Parse(JsonSerializer.Serialize(saved, json));
+        response.RootElement.GetProperty("quantityText").GetString().ShouldBe("9999999999999999.99");
+        saved.Unit.ShouldBe("cajas");
+        saved.ExpirationDate.ShouldBe(new DateOnly(2026, 12, 15));
+        saved.PrivateNote.ShouldBe("Para la cena");
+
+        var replace = JsonSerializer.Deserialize<UpdatePantryItemDto>("""{"quantity":2.75}""", json)!;
+        (await _service.UpdateAsync(item.Id, replace)).Quantity.ShouldBe(2.75m);
+        var clear = JsonSerializer.Deserialize<UpdatePantryItemDto>("""{"quantity":null}""", json)!;
+        (await _service.UpdateAsync(item.Id, clear)).Quantity.ShouldBeNull();
+        await _service.UpdateAsync(item.Id, replace);
+        var omit = JsonSerializer.Deserialize<UpdatePantryItemDto>("""{"unit":"bolsas"}""", json)!;
+        var cleared = await _service.UpdateAsync(item.Id, omit);
+        cleared.Quantity.ShouldBeNull();
+        cleared.QuantityText.ShouldBeNull();
+    }
+
+    [Fact]
     public void Audit_serialization_omits_note_text_in_create_and_update_requests()
     {
         var serializer = GetRequiredService<IAuditSerializer>();

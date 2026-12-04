@@ -1,13 +1,16 @@
 ﻿using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using Volo.Abp.Auditing;
 
 namespace LosTresMosqueteros.Preferences;
 
 public class UpdateUserPreferenceDto : IValidatableObject
 {
     public bool ShowAlerts { get; set; }
+    [DisableAuditing]
     public string? PhotoDataUrl { get; set; }
 
+    [DisableAuditing]
     public List<string?> WatchedItems { get; set; } = new();
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)

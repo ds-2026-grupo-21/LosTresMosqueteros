@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using LosTresMosqueteros.Preferences;
 using Volo.Abp.Application.Dtos;
 
@@ -13,6 +14,9 @@ public class PantryItemDto : EntityDto<Guid>
     public PantryItemStatus Status { get; set; }
 
     public decimal? Quantity { get; set; }
+
+    /// <summary>Representación decimal exacta para clientes con números de precisión limitada.</summary>
+    public string? QuantityText => Quantity?.ToString(CultureInfo.InvariantCulture);
 
     public string? Unit { get; set; }
 
