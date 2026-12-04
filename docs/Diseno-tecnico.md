@@ -73,4 +73,6 @@ classDiagram
 
 Desde la raíz del repositorio, ejecutá `dotnet test LosTresMosqueteros.slnx -c Release`. Incluye pruebas de dominio, servicios, persistencia y HTTP. Las pruebas de los adaptadores usan respuestas controladas. En `angular`, ejecutá `yarn lint`, `yarn test --watch=false` y `yarn build:prod`.
 
+La resolución de Yarn limita a `22.1.9` el Angular CLI que usa `@abp/ng.schematics`. Esa versión queda fuera del rango menor declarado por ABP, conserva la utilidad que usa el generador y elimina la dependencia de `pacote` que incorporaba `tar` y `glob`. El CLI principal de la aplicación sigue en `22.3.0`. Para retirar la resolución cuando ABP actualice su dependencia, verificá el lock congelado, la regeneración de proxies y las pruebas de Angular.
+
 Para una prueba integrada, usá una base de prueba y dos cuentas. Guardá un producto dos veces con el mismo código y agregalo a la despensa de una cuenta. Iniciá sesión con la otra y verificá que sólo vea sus ítems. Al consultar o guardar un producto con datos incompletos, comprobá que se indiquen los campos no verificables. Para revisar el proceso periódico, agregá un ítem con vencimiento a tres días UTC, dejá correr dos ciclos y comprobá que se mantenga un solo aviso.

@@ -51,10 +51,7 @@
     "typescript-eslint": "^8.74.0"
   },
   "resolutions": {
-    "**/@tufjs/models/minimatch": "11.0.10",
-    "**/ignore-walk/minimatch": "11.0.10",
-    "**/cacache/glob/minimatch": "11.0.10",
-    "**/@npmcli/package-json/glob/minimatch": "11.0.10",
+    "@abp/ng.schematics/@angular/cli": "22.1.9",
     "**/@angular/cli/@modelcontextprotocol/sdk": "1.32.2",
     "**/@angular/cli/zod": "4.6.7"
   }
