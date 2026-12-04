@@ -15,6 +15,7 @@ class Program
            var builder = new ConfigurationBuilder();
            builder.AddJsonFile("appsettings.json", false);
            builder.AddJsonFile("appsettings.secrets.json", true);
+           builder.AddEnvironmentVariables();
            options.Services.ReplaceConfiguration(builder.Build());
            options.UseAutofac();
         }))

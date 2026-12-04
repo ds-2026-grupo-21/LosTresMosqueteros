@@ -1,6 +1,8 @@
 {
   "Culture": "en",
   "Texts": {
+    "Home:Title": "Smart pantry",
+    "Home:Description": "Look up foods from Open Food Facts and manage the products and expiry dates in your pantry.",
     "Menu:Audit": "Audit",
     "Audit:From": "From",
     "Audit:To": "To",

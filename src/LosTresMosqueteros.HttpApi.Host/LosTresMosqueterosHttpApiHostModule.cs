@@ -89,7 +89,12 @@ public class LosTresMosqueterosHttpApiHostModule : AbpModule
 
             PreConfigure<OpenIddictServerBuilder>(serverBuilder =>
             {
-                serverBuilder.AddProductionEncryptionAndSigningCertificate("openiddict.pfx", configuration["AuthServer:CertificatePassPhrase"]!);
+                var passPhrase = configuration["AuthServer:CertificatePassPhrase"];
+                if (string.IsNullOrWhiteSpace(passPhrase))
+                {
+                    throw new InvalidOperationException("Configurá AuthServer__CertificatePassPhrase para el certificado de OpenIddict.");
+                }
+                serverBuilder.AddProductionEncryptionAndSigningCertificate("openiddict.pfx", passPhrase);
                 serverBuilder.SetIssuer(new Uri(configuration["AuthServer:Authority"]!));
             });
         }
@@ -100,13 +105,12 @@ public class LosTresMosqueterosHttpApiHostModule : AbpModule
         var configuration = context.Services.GetConfiguration();
         var hostingEnvironment = context.Services.GetHostingEnvironment();
 
-        ConfigureExternalCatalogClients(context.Services);
-
-        if (!configuration.GetValue<bool>("App:DisablePII"))
+        if (string.IsNullOrWhiteSpace(configuration["StringEncryption:DefaultPassPhrase"]))
         {
-            Microsoft.IdentityModel.Logging.IdentityModelEventSource.ShowPII = true;
-            Microsoft.IdentityModel.Logging.IdentityModelEventSource.LogCompleteSecurityArtifact = true;
+            throw new InvalidOperationException("Configurá StringEncryption__DefaultPassPhrase en el entorno del host.");
         }
+
+        ConfigureExternalCatalogClients(context.Services);
 
         if (!configuration.GetValue<bool>("AuthServer:RequireHttpsMetadata"))
         {
@@ -132,7 +136,7 @@ public class LosTresMosqueterosHttpApiHostModule : AbpModule
         ConfigureStudio(hostingEnvironment);
         ConfigureAuthentication(context);
         ConfigureUrls(configuration);
-        ConfigureBundles(hostingEnvironment);
+        ConfigureBundles();
         ConfigureConventionalControllers();
         ConfigureHealthChecks(context);
         ConfigureSwagger(context, configuration);
@@ -231,7 +235,7 @@ public class LosTresMosqueterosHttpApiHostModule : AbpModule
         });
     }
 
-    private void ConfigureBundles(IHostEnvironment hostingEnvironment)
+    private void ConfigureBundles()
     {
         Configure<AbpBundlingOptions>(options =>
         {
@@ -248,10 +252,6 @@ public class LosTresMosqueterosHttpApiHostModule : AbpModule
                 bundle =>
                 {
                     bundle.AddFiles("/global-scripts.js");
-                    if (hostingEnvironment.IsDevelopment())
-                    {
-                        bundle.AddFiles("/dev-login-helper.js");
-                    }
                 }
             );
         });
