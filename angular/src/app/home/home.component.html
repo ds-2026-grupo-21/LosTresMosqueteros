@@ -1,0 +1,14 @@
+<section class="card">
+  <div class="card-body">
+    <h1>{{ '::Home:Title' | abpLocalization }}</h1>
+    <p>{{ '::Home:Description' | abpLocalization }}</p>
+    @if (currentUser()?.isAuthenticated) {
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-primary" routerLink="/pantry">{{ '::Menu:Pantry' | abpLocalization }}</a>
+        <a class="btn btn-outline-primary" routerLink="/catalog">{{ '::Catalog:Title' | abpLocalization }}</a>
+      </div>
+    } @else {
+      <button type="button" class="btn btn-primary" (click)="login()">{{ 'AbpAccount::Login' | abpLocalization }}</button>
+    }
+  </div>
+</section>

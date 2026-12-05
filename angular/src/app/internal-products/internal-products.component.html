@@ -1,0 +1,78 @@
+<section aria-labelledby="internal-products-title">
+  <h1 id="internal-products-title">{{ '::Menu:InternalProducts' | abpLocalization }}</h1>
+
+  @if (state() === 'loading') {
+    <p role="status">{{ '::InternalProducts:Loading' | abpLocalization }}</p>
+  } @else if (state() === 'error') {
+    <div class="alert alert-warning" role="alert">
+      <p>{{ '::InternalProducts:Error' | abpLocalization }}</p>
+      <button type="button" class="btn btn-outline-primary" (click)="retry()">
+        {{ '::Catalog:Retry' | abpLocalization }}
+      </button>
+    </div>
+  } @else if (items().length === 0) {
+    <p role="status">{{ '::InternalProducts:Empty' | abpLocalization }}</p>
+  } @else {
+    @let unavailable = '::Catalog:Unavailable' | abpLocalization;
+    <div class="table-responsive">
+      <table class="table align-middle" aria-labelledby="internal-products-title">
+        <thead>
+          <tr>
+            <th scope="col">{{ '::InternalProducts:Name' | abpLocalization }}</th>
+            <th scope="col">{{ '::Catalog:Barcode' | abpLocalization }}</th>
+            <th scope="col">{{ '::Catalog:Brand' | abpLocalization }}</th>
+            <th scope="col">Nutri-Score</th>
+            <th scope="col">NOVA</th>
+            <th scope="col">{{ '::InternalProducts:Details' | abpLocalization }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (product of items(); track product.id ?? product.codigoBarras) {
+            <tr>
+              <th scope="row" class="text-break">{{ product.nombre || unavailable }}</th>
+              <td>{{ product.codigoBarras || unavailable }}</td>
+              <td class="text-break">{{ product.marca || unavailable }}</td>
+              <td>{{ product.nutriScore || unavailable }}</td>
+              <td>{{ product.grupoNova ?? unavailable }}</td>
+              <td>
+                <details>
+                  <summary>{{ '::InternalProducts:Details' | abpLocalization }}</summary>
+                  @if (product.imagenUrl) {
+                    <img [src]="product.imagenUrl" alt="" width="64" height="64" loading="lazy"
+                         class="object-fit-contain mt-2" />
+                  } @else {
+                    <p class="mt-2">{{ '::Catalog:NoImage' | abpLocalization }}</p>
+                  }
+                  <dl class="mt-2 mb-0 text-break">
+                    <dt>{{ '::Catalog:Categories' | abpLocalization }}</dt>
+                    <dd>{{ product.categorias || unavailable }}</dd>
+                    <dt>{{ '::Catalog:Ingredients' | abpLocalization }}</dt>
+                    <dd>{{ product.ingredientes || unavailable }}</dd>
+                    <dt>{{ '::Catalog:Allergens' | abpLocalization }}</dt>
+                    <dd class="mb-0">{{ product.alergenos || unavailable }}</dd>
+                  </dl>
+                </details>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (pageCount() > 1) {
+    <nav class="d-flex flex-wrap align-items-center gap-2" [attr.aria-label]="'::Pantry:Pagination' | abpLocalization">
+      <button type="button" class="btn btn-outline-primary"
+              [disabled]="state() !== 'success' || list.page === 0" (click)="changePage(list.page - 1)">
+        {{ '::Catalog:Previous' | abpLocalization }}
+      </button>
+      <span aria-live="polite">
+        {{ '::InternalProducts:Page' | abpLocalization:(list.page + 1).toString():pageCount().toString() }}
+      </span>
+      <button type="button" class="btn btn-outline-primary"
+              [disabled]="state() !== 'success' || list.page + 1 >= pageCount()" (click)="changePage(list.page + 1)">
+        {{ '::Catalog:Next' | abpLocalization }}
+      </button>
+    </nav>
+  }
+</section>

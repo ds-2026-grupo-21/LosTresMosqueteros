@@ -1,0 +1,7 @@
+.catalog { max-width: 70rem; margin: auto; overflow-wrap: anywhere; }
+form { margin: 1rem 0; }
+.controls { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.controls input { flex: 1 1 14rem; min-width: 0; }
+.results { padding-left: 0; list-style: none; }
+.results .btn { max-width: 100%; }
+img { max-width: 100%; max-height: 20rem; object-fit: contain; }

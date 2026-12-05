@@ -1,0 +1,15 @@
+**
+!angular/
+!angular/**
+angular/node_modules/
+angular/dist/
+angular/.angular/
+angular/coverage/
+!src/
+!src/LosTresMosqueteros.Domain.Shared/
+!src/LosTresMosqueteros.Domain.Shared/Localization/
+!src/LosTresMosqueteros.Domain.Shared/Localization/LosTresMosqueteros/
+!src/LosTresMosqueteros.Domain.Shared/Localization/LosTresMosqueteros/en.json
+!src/LosTresMosqueteros.Domain.Shared/Localization/LosTresMosqueteros/es.json
+**/.env*
+**/appsettings.secrets.json
