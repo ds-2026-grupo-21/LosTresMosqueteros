@@ -19,6 +19,5 @@
         <Project Path="test/LosTresMosqueteros.TestBase/LosTresMosqueteros.TestBase.csproj" />
         <Project Path="test/LosTresMosqueteros.Domain.Tests/LosTresMosqueteros.Domain.Tests.csproj" />
         <Project Path="test/LosTresMosqueteros.HttpApi.Host.Tests/LosTresMosqueteros.HttpApi.Host.Tests.csproj" />
-        <Project Path="test/LosTresMosqueteros.HttpApi.Client.ConsoleTestApp/LosTresMosqueteros.HttpApi.Client.ConsoleTestApp.csproj" />
     </Folder>
 </Solution>

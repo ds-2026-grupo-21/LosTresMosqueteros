@@ -8,9 +8,7 @@
     "build:prod": "ng build --configuration production",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "lint": "ng lint",
-    "symlinks:setup": "cd scripts && pwsh ./setup-symlinks.ps1",
-    "symlinks:remove": "cd scripts && pwsh ./remove-symlinks.ps1"
+    "lint": "ng lint"
   },
   "private": true,
   "dependencies": {
@@ -51,10 +49,7 @@
     "typescript-eslint": "^8.74.0"
   },
   "resolutions": {
-    "**/@tufjs/models/minimatch": "11.0.10",
-    "**/ignore-walk/minimatch": "11.0.10",
-    "**/cacache/glob/minimatch": "11.0.10",
-    "**/@npmcli/package-json/glob/minimatch": "11.0.10",
+    "@abp/ng.schematics/@angular/cli": "22.1.9",
     "**/@angular/cli/@modelcontextprotocol/sdk": "1.32.2",
     "**/@angular/cli/zod": "4.6.7"
   }

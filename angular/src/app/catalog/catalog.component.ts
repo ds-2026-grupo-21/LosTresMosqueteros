@@ -174,6 +174,18 @@ export class CatalogComponent {
         error: () => { this.adding.set(false); this.addMessage.set('saveError'); },
       });
   }
-  back(): void { if (!this.saving() && !this.adding()) this.state.set(this.results()?.productos?.length ? 'results' : 'idle'); }
+  hasSearchResults(): boolean {
+    return !!this.results()?.productos?.length;
+  }
+  back(barcode: HTMLInputElement): void {
+    if (this.saving() || this.adding()) return;
+    if (this.hasSearchResults()) {
+      this.state.set('results');
+      return;
+    }
+    this.code.reset();
+    this.state.set('idle');
+    barcode.focus();
+  }
   retry(): void { if (this.lastRequest) this.requests.next(this.lastRequest); }
 }

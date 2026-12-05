@@ -90,6 +90,7 @@ describe('InternalProductsComponent', () => {
     expect(text()).toContain('Marca de prueba');
     expect(text()).toContain('Sin datos de alérgenos');
     expect(text()).toContain('::Catalog:Unavailable');
+    expect(fixture.nativeElement.querySelector('details').textContent).toContain('::Catalog:NoImage');
   });
 
   it('permite avanzar y volver sin consultar más allá de la última página', () => {

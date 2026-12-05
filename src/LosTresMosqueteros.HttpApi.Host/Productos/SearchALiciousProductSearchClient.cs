@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
 using System.Linq;
 using System.Net;
@@ -62,13 +63,18 @@ public class SearchALiciousProductSearchClient : IExternalProductSearchClient
                 content.Page != page || content.PageSize != pageSize ||
                 content.Count is null or < 0 || content.PageCount is null or < 0 ||
                 content.IsCountExact is null || content.Hits.Count > pageSize ||
-                content.Count < content.Hits.Count ||
-                content.Hits.Any(x => x is null || string.IsNullOrWhiteSpace(x.Code)))
+                content.Count < content.Hits.Count)
             {
                 return result;
             }
 
-            result.Productos = content.Hits.Select(x => new ExternalProductSummaryDto
+            var consultables = content.Hits.Where(x => EsCodigoConsultable(x?.Code)).ToList();
+            if (content.Hits.Count > 0 && consultables.Count == 0)
+            {
+                return result;
+            }
+
+            result.Productos = consultables.Select(x => new ExternalProductSummaryDto
             {
                 CodigoBarras = x.Code!,
                 Nombre = TextoDisponible(x.ProductName),
@@ -107,6 +113,12 @@ public class SearchALiciousProductSearchClient : IExternalProductSearchClient
 
     private static string? TextoDisponible(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    private static bool EsCodigoConsultable(string? codigo)
+    {
+        var input = new ConsultarProductoExternoDto { CodigoBarras = codigo ?? string.Empty };
+        return Validator.TryValidateObject(input, new ValidationContext(input), null, validateAllProperties: true);
+    }
 }
 
 internal sealed class SearchALiciousResponse

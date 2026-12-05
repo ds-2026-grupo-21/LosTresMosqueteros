@@ -89,10 +89,6 @@
       "path": "test/LosTresMosqueteros.Domain.Tests/LosTresMosqueteros.Domain.Tests.abppkg",
       "folder": "test"
     },
-    "LosTresMosqueteros.HttpApi.Client.ConsoleTestApp": {
-      "path": "test/LosTresMosqueteros.HttpApi.Client.ConsoleTestApp/LosTresMosqueteros.HttpApi.Client.ConsoleTestApp.abppkg",
-      "folder": "test"
-    },
     "LosTresMosqueteros.DbMigrator": {
       "path": "src/LosTresMosqueteros.DbMigrator/LosTresMosqueteros.DbMigrator.abppkg",
       "folder": "src"

@@ -1,23 +1,21 @@
 # Despensa Inteligente
 
-Trabajo Práctico Final de Desarrollo de Software 2026 · UTN FRCU · Grupo LosTresMosqueteros.
+Consultá productos de Open Food Facts, organizá tu despensa y revisá qué vence próximamente. Tu cuenta guarda tus ítems, tus notas y los términos que elegís vigilar.
 
-Cada persona puede consultar productos en Open Food Facts, guardarlos en el catálogo y agregarlos a su despensa. La aplicación compara los ingredientes y alérgenos disponibles con las preferencias de la cuenta. También permite llevar notas privadas y consultar próximos vencimientos. Las advertencias son informativas.
+## Usar la aplicación
 
-## Recorrido de la aplicación
+1. Abrí la dirección que te dio quien administra la instalación e **iniciá sesión**.
+2. En **Catálogo**, buscá por código de barras o escribí un nombre, una marca o una categoría. Abrí la ficha y elegí **Agregar a mi despensa**. La cantidad, la unidad y la fecha de vencimiento son opcionales.
+3. En **Mi despensa**, editá tus ítems, agregá una nota privada o marcalos como consumidos. Los consumidos siguen en el historial hasta que los elimines.
+4. En **Mis preferencias**, cargá los términos que querés vigilar y elegí si querés **Mostrar alertas**. Las advertencias son informativas. «No verificable» indica que los datos disponibles no alcanzan para evaluar ese campo.
 
-| Pantalla | Qué se puede comprobar |
-| --- | --- |
-| Perfil y preferencias | Editar nombre y correo, adjuntar una foto opcional, elegir qué ingredientes o alérgenos vigilar y activar «Mostrar alertas». |
-| Catálogo | Buscar por código o texto, paginar, consultar el detalle y ver la fuente y los datos faltantes. Guardar dos veces el mismo código conserva un solo producto interno. |
-| Mi despensa | Agregar un producto guardado, editar cantidad, unidad, fecha y nota, marcarlo consumido o eliminarlo. Cada cuenta ve sus propios ítems y avisos. |
-| Administración | Gestionar usuarios y roles, consultar productos internos y ver auditoría y métricas según los permisos de la cuenta. |
+Encontrá los pasos de cada pantalla en la [guía de uso](https://github.com/ds-2026-grupo-21/LosTresMosqueteros/wiki).
 
-## Ejecutar en desarrollo
+## Ejecutar en tu computadora
 
-Se necesitan .NET SDK 10, SQL Server Developer o Express, Node.js 24 (desde 24.15), Yarn Classic 1.22 y la [CLI de ABP](https://abp.io/docs/latest/cli). Los ejemplos parten de la raíz del repositorio y usan PowerShell 7. Los pasos del migrador y de la API también se pueden ejecutar en Windows PowerShell 5.1.
+Necesitás .NET SDK 10, SQL Server Developer o Express en ejecución, Node.js 24.15 o posterior dentro de la versión 24, Yarn Classic 1.22 y la CLI de ABP. Tu usuario de Windows necesita permiso para crear o actualizar la base. Ejecutá los comandos desde la raíz de la carpeta del proyecto en PowerShell.
 
-**1. Preparar dependencias y HTTPS.**
+**1. Prepará las dependencias y el certificado local.**
 
 ```powershell
 dotnet restore LosTresMosqueteros.slnx
@@ -30,47 +28,57 @@ yarn install --frozen-lockfile
 Pop-Location
 ```
 
-**2. Crear o actualizar la base.** Usar la misma conexión para el migrador y la API. En una base nueva, elegir la contraseña de la cuenta `admin` y conservarla de forma privada. Si la cuenta ya existe, omitir la línea que asigna `InitialAdmin__Password`. Para una instancia Express, reemplazar `localhost` por `localhost\SQLEXPRESS`.
+**2. Prepará la base y la cuenta inicial.** Para SQL Server Express, usá `localhost\SQLEXPRESS` en el valor de `Server`. El migrador solicita una contraseña privada para crear la cuenta `admin`. Si la cuenta ya existe, omití la línea que define `InitialAdmin__Password`. Conservá la contraseña de forma privada.
 
 ```powershell
 $env:ConnectionStrings__Default = 'Server=localhost;Database=LosTresMosqueteros;Trusted_Connection=True;TrustServerCertificate=True'
 $env:InitialAdmin__Password = [System.Net.NetworkCredential]::new('', (Read-Host 'Contraseña inicial de admin' -AsSecureString)).Password
 Push-Location src/LosTresMosqueteros.DbMigrator
-dotnet run
-Pop-Location
-Remove-Item Env:InitialAdmin__Password -ErrorAction SilentlyContinue
+try {
+    dotnet run
+    if ($LASTEXITCODE -ne 0) { throw 'No se pudo preparar la base de datos.' }
+} finally {
+    Pop-Location
+    Remove-Item Env:InitialAdmin__Password -ErrorAction SilentlyContinue
+}
 ```
 
-Para reproducir los seis ítems de ejemplo del TP08 en una base de prueba, cargar antes un producto y ejecutar el migrador con `DataSeed__IncludeSamplePantry=true`. En la instalación normal los datos de ejemplo están desactivados.
-
-Volver a ejecutar el migrador conserva la cuenta existente y sus datos. Si la instalación se creó con la contraseña de ejemplo anterior, quien administra esa instalación debe cambiarla desde **Mi cuenta**, cerrar sesión y comprobar el ingreso con la nueva. Registrar en el issue sólo el entorno y el resultado. Si una migración detecta códigos de barras duplicados, revisar esos productos antes de reintentar.
-
-**3. Iniciar la API** en la misma terminal para conservar la conexión. En una instalación nueva, generar una frase de cifrado aleatoria y conservarla en el almacén privado del entorno. En una instalación existente, usar su valor vigente para mantener legibles los datos cifrados.
+**3. Iniciá el servidor** en la misma terminal, una vez que el migrador termine correctamente. Si es una instalación nueva, usá una frase de cifrado aleatoria y guardala en un lugar privado. En una instalación existente, usá la misma frase para mantener legibles los datos cifrados.
 
 ```powershell
 $env:StringEncryption__DefaultPassPhrase = [System.Net.NetworkCredential]::new('', (Read-Host 'Frase de cifrado de esta instalación' -AsSecureString)).Password
 Push-Location src/LosTresMosqueteros.HttpApi.Host
-dotnet run
+dotnet run --launch-profile LosTresMosqueteros.HttpApi.Host
 ```
 
-Swagger queda disponible en [localhost:44312/swagger](https://localhost:44312/swagger). Las operaciones privadas requieren iniciar sesión.
-
-**4. Iniciar Angular** en otra terminal.
+**4. Abrí la aplicación.** En otra terminal, abrí la carpeta del proyecto y ejecutá los siguientes comandos.
 
 ```powershell
 cd angular
 yarn start
 ```
 
-Abrir [localhost:4200](http://localhost:4200). Para comprobar el acceso privado, ingresar a **Mi despensa**, cerrar sesión desde el menú de la cuenta y volver a abrir `/pantry`. La aplicación debe pedir el ingreso otra vez. Las instrucciones para regenerar los proxies están en el [README de Angular](angular/README.md). Para probar la privacidad de los ítems, ingresar con dos cuentas y agregar un producto a la despensa de una de ellas.
+Ingresá en `http://localhost:4200` con `admin` y la contraseña de esa instalación. Para cargar tu primer ítem, abrí el catálogo, consultá un producto y agregalo a **Mi despensa**.
 
-### Configuración de despliegue
+### Configuración
 
-El sitio Angular carga `dynamic-env.json` al iniciar. El archivo inicial contiene `{}` y usa las direcciones locales. Para desplegar, completar `application.baseUrl` y `oAuthConfig.redirectUri` con la URL pública de Angular, y `oAuthConfig.issuer`, `apis.default.url` y `apis.AbpAccountPublic.url` con las del backend. El host y los clientes de OpenIddict deben usar esas mismas direcciones en su configuración. Fuera de desarrollo, el host requiere el certificado de OpenIddict (`openiddict.pfx`) y su contraseña en `AuthServer__CertificatePassPhrase`. Proveer el certificado y las credenciales al desplegar. Para construir la imagen Angular, ejecutar `docker build -f angular/Dockerfile .` desde la raíz.
+| Variable | Para qué se usa |
+| --- | --- |
+| `ConnectionStrings__Default` | Conecta el migrador y el servidor con la misma base SQL Server. |
+| `InitialAdmin__Password` | Se usa al crear el primer administrador. |
+| `StringEncryption__DefaultPassPhrase` | Configura el cifrado del servidor. Conservá el mismo valor en cada arranque de una instalación existente. |
 
-Para los demás entornos, configurar los orígenes exactos del frontend en `App__CorsOrigins` y `App__RedirectAllowedUrls`.
+Las direcciones y el certificado para una instalación publicada están en la [guía de despliegue](docs/Despliegue.md).
 
-## Pruebas y cobertura
+## Comprobar el catálogo externo
+
+El 3 de diciembre de 2026, desde la aplicación, Product Opener API v3 devolvió la ficha de `3017620422003` y la imagen se cargó. Search-a-licious devolvió diez productos por página en las dos primeras páginas de «nutella» y se pudo abrir una ficha desde la segunda página. En otra comprobación, dos guardados simultáneos del mismo código devolvieron el mismo identificador interno y dejaron una fila en SQL Server.
+
+Para repetirlo, iniciá sesión, abrí **Catálogo**, consultá el código y después buscá «nutella». Los productos, el orden y los datos disponibles pueden variar. [Contratos de integración](docs/TP11-Catalogo.md) · [Diseño técnico y diagrama de dominio](docs/Diseno-tecnico.md)
+
+## Ejecutar las pruebas
+
+Desde la raíz del proyecto en PowerShell:
 
 ```powershell
 dotnet test LosTresMosqueteros.slnx -c Release
@@ -81,28 +89,4 @@ yarn build:prod
 Pop-Location
 ```
 
-Las suites usan proveedores simulados y bases de prueba. Para la entrega también verificamos las migraciones en SQL Server y el recorrido de Angular con la API. El mínimo de la cátedra es **70 % de líneas del código propio de Dominio y Aplicación cubiertas por pruebas unitarias**. El grupo se propuso llegar al **90 %** en el cierre. El [issue de verificación final](https://github.com/ds-2026-grupo-21/LosTresMosqueteros/issues/40) reúne las comprobaciones pendientes. Los dos jobs de integración continua son `backend` y `frontend`. [GitHub Actions](https://github.com/ds-2026-grupo-21/LosTresMosqueteros/actions).
-
-Para repetir la medición en una misma revisión, desde la raíz:
-
-```powershell
-$resultados = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
-dotnet test test/LosTresMosqueteros.Domain.Tests -c Release --settings CodeCoverage.runsettings --collect:"Code Coverage;Format=Cobertura" --results-directory "$resultados/Domain"
-dotnet test test/LosTresMosqueteros.Application.Tests -c Release --settings CodeCoverage.runsettings --collect:"Code Coverage;Format=Cobertura" --results-directory "$resultados/Application"
-$dominio = Get-ChildItem "$resultados/Domain" -Recurse -Filter *.cobertura.xml
-$aplicacion = Get-ChildItem "$resultados/Application" -Recurse -Filter *.cobertura.xml
-./etc/scripts/medir-cobertura-unitaria.ps1 -DomainXml $dominio.FullName -ApplicationXml $aplicacion.FullName
-```
-
-## Comprobación de Open Food Facts
-
-Desde el catálogo de Angular consultamos el código `3017620422003` y buscamos `nutella`. En la prueba del 30/11/2026 la API devolvió el detalle del código, y las páginas 1 y 2 de la búsqueda devolvieron cinco productos cada una. En Chrome a 390 px de ancho abrimos un resultado para ver su detalle. También obtuvimos resultados para la marca `Ferrero` y la categoría `cereales`. Guardar dos veces el código devolvió el mismo identificador interno. El contenido y la disponibilidad del proveedor pueden variar. [Contratos y ejemplos de respuestas](docs/TP11-Catalogo.md).
-
-## Documentación
-
-- [Modelo de dominio y diagrama](https://github.com/ds-2026-grupo-21/LosTresMosqueteros/wiki/Modelo-de-dominio) y [arquitectura y despliegue](https://github.com/ds-2026-grupo-21/LosTresMosqueteros/wiki/Arquitectura-y-despliegue).
-- [Catálogo y prueba con el proveedor](docs/TP11-Catalogo.md), [guardado y preferencias](docs/TP11-Integracion.md) y [advertencias alimentarias](docs/Catalogo-y-advertencias.md).
-- [Administración y auditoría](docs/Administracion.md) y [métricas de integración](docs/Metricas-de-integracion.md).
-- [Flujo de contribución y entrega](CONTRIBUTING.md) e [índice de la Wiki](https://github.com/ds-2026-grupo-21/LosTresMosqueteros/wiki).
-
-**Integrantes** · [Jesica Cassanego](https://github.com/jesyk-Daiana) · [Lara Villaverde](https://github.com/laravillaverde29) · [Marcos Tournoud](https://github.com/Hattingg)
+Las pruebas del proveedor usan respuestas controladas. El apartado anterior explica cómo repetir la consulta real.

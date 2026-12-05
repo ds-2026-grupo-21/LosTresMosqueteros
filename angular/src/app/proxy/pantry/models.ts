@@ -12,6 +12,7 @@ export interface PantryItemDto extends EntityDto<string> {
   productName?: string | null;
   status?: PantryItemStatus;
   quantity?: number | null;
+  quantityText?: string | null;
   unit?: string | null;
   expirationDate?: string | null;
   privateNote?: string | null;
@@ -22,6 +23,7 @@ export interface PantryItemDto extends EntityDto<string> {
 
 export interface UpdatePantryItemDto {
   quantity?: number | null;
+  preserveQuantity?: boolean;
   unit?: string | null;
   expirationDate?: string | null;
   privateNote?: string | null;

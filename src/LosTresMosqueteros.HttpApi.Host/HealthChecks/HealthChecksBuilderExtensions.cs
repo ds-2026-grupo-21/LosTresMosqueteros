@@ -12,6 +12,12 @@ namespace LosTresMosqueteros.HealthChecks;
 public static class HealthChecksBuilderExtensions
 {
     private const string MonitoringPermission = LosTresMosqueterosPermissions.Administration.IntegrationMetrics;
+    private const string DetailsPath = "/health-details";
+    private const string UiPath = "/health-ui";
+    private const string ApiPath = "/health-api";
+
+    internal static bool IsMonitoringPath(PathString path) =>
+        path.StartsWithSegments(DetailsPath) || path.StartsWithSegments(UiPath) || path.StartsWithSegments(ApiPath);
 
     public static void AddLosTresMosqueterosHealthChecks(this IServiceCollection services)
     {
@@ -39,8 +45,8 @@ public static class HealthChecksBuilderExtensions
 
         services.MapHealthChecksUiEndpoints(options =>
         {
-            options.UIPath = "/health-ui";
-            options.ApiPath = "/health-api";
+            options.UIPath = UiPath;
+            options.ApiPath = ApiPath;
         });
     }
 
@@ -63,7 +69,7 @@ public static class HealthChecksBuilderExtensions
                         AllowCachingResponses = false,
                     });
 
-                endpointContext.Endpoints.MapHealthChecks("/health-details", new HealthCheckOptions
+                endpointContext.Endpoints.MapHealthChecks(DetailsPath, new HealthCheckOptions
                 {
                     ResponseWriter = (http, report) => http.Response.WriteAsJsonAsync(new
                     {

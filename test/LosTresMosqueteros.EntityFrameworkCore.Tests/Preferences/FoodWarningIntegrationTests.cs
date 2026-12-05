@@ -63,7 +63,6 @@ public class FoodWarningIntegrationTests : LosTresMosqueterosApplicationTestBase
         {
             Resultado = ResultadoConsultaExterna.Encontrado,
             CodigoBarras = Codigo,
-            Nombre = "Producto de prueba",
             Ingredientes = ingredientes,
             Alergenos = alergenos.ToList()
         });
@@ -191,12 +190,19 @@ public class FoodWarningIntegrationTests : LosTresMosqueterosApplicationTestBase
         {
             var second = await WithUnitOfWorkAsync(() => service.SaveAsync(new() { CodigoBarras = Codigo }));
             second.Producto!.Id.ShouldBe(firstId);
+            second.Producto.Nombre.ShouldBeNull();
             second.Advertencias!.Matches.ShouldBeEmpty();
         }
 
         await catalog.Received(1).GetByBarcodeAsync(Codigo);
         var stored = await WithUnitOfWorkAsync(() => _products.GetListAsync(x => x.CodigoBarras == Codigo));
         var product = stored.ShouldHaveSingleItem();
+        product.Nombre.ShouldBeNull();
+        product.Marca.ShouldBeNull();
+        product.ImagenUrl.ShouldBeNull();
+        product.Categorias.ShouldBeNull();
+        product.NutriScore.ShouldBeNull();
+        product.GrupoNova.ShouldBeNull();
         product.Ingredientes.ShouldBe("Maní");
         product.Alergenos.ShouldBe("en:peanuts");
     }

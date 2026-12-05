@@ -1,10 +1,9 @@
-$scriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
+$ErrorActionPreference = "Stop"
+$solutionRoot = Join-Path $PSScriptRoot "../.."
 
-$jobs = @()
-
-$jobs += Start-Job -Name "DbMigrator" -ScriptBlock {
+$job = Start-Job -Name "DbMigrator" -ScriptBlock {
     $ErrorActionPreference = "Stop"
-    Set-Location (Join-Path $using:scriptRoot "../../src/LosTresMosqueteros.DbMigrator")
+    Set-Location -LiteralPath (Join-Path $using:solutionRoot "src/LosTresMosqueteros.DbMigrator")
     dotnet run
 
     if ($LASTEXITCODE -ne 0) {
@@ -12,21 +11,18 @@ $jobs += Start-Job -Name "DbMigrator" -ScriptBlock {
     }
 }
 
-Wait-Job $jobs | Out-Null
-# Native tools can write warnings to stderr; keep them visible without failing completed jobs.
-$jobs | Receive-Job -ErrorAction Continue
+try {
+    Wait-Job -Job $job | Out-Null
+    # Native tools can write warnings to stderr; keep them visible without failing completed jobs.
+    Receive-Job -Job $job -ErrorAction Continue
 
-$failed = $jobs | Where-Object { $_.State -eq 'Failed' }
-$hasError = $failed.Count -gt 0
-
-if ($hasError) {
-    foreach ($job in $failed) {
-        [Console]::Error.WriteLine("Job '$($job.Name)' FAILED")
+    if ($job.State -ne 'Completed') {
+        [Console]::Error.WriteLine("Job '$($job.Name)' ended in state '$($job.State)'")
+        exit 1
     }
-
-    Remove-Job $jobs | Out-Null
-    exit -1
+}
+finally {
+    Remove-Job -Job $job -Force -ErrorAction Continue
 }
 
-Remove-Job $jobs | Out-Null
 exit 0
