@@ -13,7 +13,7 @@ Encontrá los pasos de cada pantalla en la [guía de uso](https://github.com/ds-
 
 ## Ejecutar en tu computadora
 
-Necesitás .NET SDK 10, SQL Server Developer o Express en ejecución, Node.js 24.15 o posterior dentro de la versión 24, Yarn Classic 1.22 y la CLI de ABP. Tu usuario de Windows necesita permiso para crear o actualizar la base. Ejecutá los comandos desde la raíz de la carpeta del proyecto en PowerShell.
+Necesitás .NET SDK 10, SQL Server Developer o Express en ejecución, Node.js 24.15 o posterior dentro de la versión 24, Yarn Classic 1.22 y la CLI de ABP. Para `abp install-libs` en Windows usamos el paquete `Volo.Abp.Cli` 10.6.1. Tu usuario de Windows necesita permiso para crear o actualizar la base. Ejecutá los comandos desde la raíz de la carpeta del proyecto en PowerShell.
 
 **1. Prepará las dependencias y el certificado local.**
 
@@ -28,7 +28,7 @@ yarn install --frozen-lockfile
 Pop-Location
 ```
 
-**2. Prepará la base y la cuenta inicial.** Para SQL Server Express, usá `localhost\SQLEXPRESS` en el valor de `Server`. El migrador solicita una contraseña privada para crear la cuenta `admin`. Si la cuenta ya existe, omití la línea que define `InitialAdmin__Password`. Conservá la contraseña de forma privada.
+**2. Prepará la base y la cuenta inicial.** Para SQL Server Express, usá `localhost\SQLEXPRESS` en el valor de `Server`. El comando de abajo te pide una contraseña privada y el migrador lee `InitialAdmin__Password` para crear la cuenta `admin`. Si la cuenta ya existe, omití la línea que define esa variable. Conservá la contraseña de forma privada.
 
 ```powershell
 $env:ConnectionStrings__Default = 'Server=localhost;Database=LosTresMosqueteros;Trusted_Connection=True;TrustServerCertificate=True'
